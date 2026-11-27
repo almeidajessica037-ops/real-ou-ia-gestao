@@ -200,80 +200,899 @@ const monthRange=ym=>{if(!ym)return['0000-00-00','9999-99-99'];const[y,m]=ym.spl
 const Fx=(data,nome,tipo,valor,status='Confirmado')=>({data,nome,tipo,valor,status});
 const Cx=(nome,etapa,temperatura,valor,proximo,data='')=>({nome,etapa,temperatura,valor,proximo,data});
 const PROSP='Contato mapeado; confirmar se abordagem foi enviada e número válido';
-const SEED={meta:3000,preco:437,inicio:'2026-11-06',metaAbDia:10,gaps:[2,3,5,7],
-financeiro:[
-Fx('2026-11-06','Meta Ads — afiliados/serviços a separar','Despesa',27.31),
-Fx('2026-11-10','Meta Ads — afiliados/serviços a separar','Despesa',20.49),
-Fx('2026-11-10','Meta Ads — afiliados/serviços a separar','Despesa',22.53),
-Fx('2026-11-13','Meta Ads — afiliados/serviços a separar','Despesa',40.97),
-Fx('2026-11-15','Meta Ads — afiliados/serviços a separar','Despesa',182.12),
-Fx('2026-11-10','Google Ads — saldo disponível','Crédito',40),
-Fx('2026-11-11','Ebanx — provável clonagem — categoria a confirmar','Despesa',174.34),
-Fx('2026-11-21','Ebanx — provável clonagem — categoria a confirmar','Despesa',159.97),
-Fx('2026-11-22','Meta Ads cartão — reembolsado','Despesa',122.93),
-Fx('2026-11-27','Clonagem PicPay — total 7 parcelas de aproximadamente R$ 18,65; não duplicar parcelas','Despesa',130.58),
-Fx('2026-11-27','Claude — cartão','Despesa',118.4),
-Fx('2026-11-27','Parafuzo','Pessoal',267),
-Fx('2026-11-27','Subway — total parcelado em 2x R$ 35,72','Pessoal',71.44),
-Fx('2026-11-22','Bruna (data a conferir)','Recebimento',348.5),
-Fx('2026-11-25','João — vídeo (data a conferir)','Recebimento',120),
-Fx('2026-11-25','João — ajustes (data a conferir)','Recebimento',100),
-Fx('2026-11-25','Janja (data a conferir)','Recebimento',100),
-Fx('2026-12-11','Bruna — saldo anterior — data provisória','Recebimento',348.5,'Pendente'),
-Fx('2026-12-11','Bruna — mensalidade — data provisória','Recebimento',697,'Pendente'),
-Fx('2026-11-10','Recursos pessoais — unha/cartão (origem informada; conciliar)','Aporte',220,'Estimativa'),
-Fx('2026-11-10','Recursos pessoais — passagem (origem informada; conciliar)','Aporte',200,'Estimativa'),
-Fx('2026-12-11','ChatGPT — previsão próximo ciclo; vencimento a confirmar','Despesa',100,'Pendente'),
-Fx('2026-12-11','Claude — previsão próximo ciclo; vencimento a confirmar','Despesa',118.4,'Pendente'),
-Fx('2026-12-11','Clonagem 600 créditos — previsão próximo ciclo; vencimento a confirmar','Despesa',150,'Pendente'),
-Fx('2026-12-11','CapCut — previsão próximo ciclo; vencimento a confirmar','Despesa',35,'Pendente'),
-Fx('2026-12-11','Meta Verified — previsão próximo ciclo; vencimento a confirmar','Despesa',55,'Pendente')],
-crm:[
-Cx('Bruna — Horizon Óculos','Fechado','Quente',697,'Aditivo: 12 Reels/ciclo, 3 ciclos; cobrar saldo R$ 348,50 e mensalidade R$ 697'),
-Cx('João Nascimento','Fechado','Quente',220,'Confirmar aprovação final e entrega dos ajustes'),
-Cx('Janja — Essência da Metamorfose','Fechado','Quente',100,'Clone criado; aguardar vídeo de referência; institucional ~50 s'),
-Cx('Zé Mané','Negociação','Quente',437,'Retomar contato; pacote 4 vídeos, proposta potencial','2026-11-27'),
-Cx('Insano — cachorro-quente','Negociação','Quente',437,'Prioridade de contato hoje; pacote 4 vídeos potencial','2026-11-27'),
-Cx('Calango do Cerrado','Teste','Quente',437,'Autorizou teste; vídeo 10 s destacando molho; contato mais tarde','2026-11-27'),
-Cx('Neide Vieira','Proposta','Morno',0,'Teste e proposta enviados; aguardar retorno'),
-Cx('Petsô','Negociação','Morno',0,'Gostaram do teste; aguardar gerente'),
-Cx('Maria Tá com Tudo','Negociação','Morno',0,'Respeitar prazo solicitado até segunda-feira','2026-11-30'),
-Cx('Tibiju','Prospecção','Frio',0,'Abordagem realizada 27/11; aguardar retorno'),
-Cx('Açaí Zero Grau','Prospecção','Frio',0,'Abordagem realizada 27/11; aguardar retorno'),
-Cx('Madame Lulu','Teste','Morno',97,'Aguardar novas fotos; confirmar continuidade e pagamento'),
-Cx('Dom Onofre','Teste','Morno',0,'Confirmar retorno sobre material'),
-Cx('Viva Melhor','Teste','Morno',0,'Confirmar retorno sobre vídeo antes/depois'),
-Cx('Design Casa e Vidro','Negociação','Morno',0,'Validar estrutura do perfil; confirmar escopo comercial'),
-Cx('M.A.G. — Maurício','Proposta','Morno',0,'Solicitou planos; confirmar proposta vigente'),
-Cx('Helena','Teste','Morno',0,'Imagem e prompt preparados; confirmar entrega e condições'),
-Cx('Estúdio Laser','Teste','Morno',0,'Confirmar situação comercial'),
-Cx('Marcenaria — painel sob medida','Teste','Morno',0,'Confirmar retorno do teste'),
-Cx('Tapetes personalizados — Vanderlan','Teste','Morno',0,'Confirmar retorno da proposta'),
-...['Rei do Smash','Sofia Pizza Frita','Hot Chila','Panificadora Nativas','Panificadora Guará','Amigo de Pelo','Chico Pança','Rosa do Cerrado Boutique','Glória Bolos Gourmet','Doutor Pet','Fonte de Vida','Rubão da Construção'].map(n=>Cx(n,'Prospecção','Frio',0,PROSP))],
-producao:[
-{nome:'Bruna — 12 Reels/ciclo; entregas e custos a conferir',quantidade:12,entregues:0,prazo:'',custo:0},
-{nome:'João — vídeo e ajustes; confirmar entrega',quantidade:1,entregues:0,prazo:'',custo:0},
-{nome:'Janja — institucional ~50 s; aguarda referência',quantidade:1,entregues:0,prazo:'',custo:0},
-{nome:'Calango — teste 10 s autorizado',quantidade:1,entregues:0,prazo:'',custo:0}],
-contratos:[{nome:'Bruna — aditivo 26/11; 3 ciclos de 12 Reels; total R$ 2.091',valor:697,status:'Ativo',vencimento:''}],
-assinaturas:[
-{nome:'ChatGPT',valor:100,vencimento:'',status:'Confirmado'},
-{nome:'Claude',valor:118.4,vencimento:'',status:'Estimativa'},
-{nome:'Clonagem 600 créditos',valor:150,vencimento:'',status:'Estimativa'},
-{nome:'CapCut',valor:35,vencimento:'',status:'Estimativa'},
-{nome:'Meta Verified',valor:55,vencimento:'',status:'Estimativa'},
-{nome:'Gemini',valor:0,vencimento:'',status:'Confirmado'}],
-videos:[],
-abordagens:[
-{data:'2026-11-27',nome:'Tibiju',contato:'',nicho:'',origem:'Abordagem ativa',status:'Abordado',ultimo:'2026-11-27',proximo:'2026-11-29',obs:'Abordagem realizada 27/11'},
-{data:'2026-11-27',nome:'Açaí Zero Grau',contato:'',nicho:'Açaí',origem:'Abordagem ativa',status:'Abordado',ultimo:'2026-11-27',proximo:'2026-11-29',obs:'Abordagem realizada 27/11'}],
-agenda:[
-{data:'2026-11-27',hora:'',nome:'Contato com Insano (cachorro-quente) — prioridade',cat:'Cliente',done:false,obs:'Pacote 4 vídeos potencial'},
-{data:'2026-11-27',hora:'',nome:'Retomar contato com Zé Mané',cat:'Cliente',done:false,obs:'Pacote 4 vídeos, proposta potencial'},
-{data:'2026-11-27',hora:'',nome:'Calango do Cerrado — vídeo teste 10 s destacando o molho',cat:'Produção',done:false,obs:'Contato mais tarde'},
-{data:'2026-11-28',hora:'',nome:'Reembolso Telegrama DP R$ 78,23 (previsto)',cat:'Financeiro',done:false,obs:'Fora do negócio'},
-{data:'2026-11-30',hora:'',nome:'Retorno Maria Tá com Tudo (prazo até segunda)',cat:'Cliente',done:false,obs:''}],
-notas:{prospeccao_27_11:'10/10 abordagens concluídas; lista completa não confirmada',meta_ciclo_1:'Recuperar investimentos e gastos pessoais até 10/12',meta_ciclo_2:'11/12 a 10/01: R$ 3.000 livres',reembolso:'Telegrama DP R$ 78,23, previsto 28/11; fora do negócio',parcelas:'Clonagem R$ 130,58 total em 7x; Subway R$ 71,44 em 2x; não duplicar',observacao:'Temperaturas sugeridas; custos de produção e entregas a confirmar; valores zero em propostas significam não informado.'}};
+const SEED={
+  "meta": 3000,
+  "preco": 437,
+  "inicio": "2026-11-06",
+  "metaAbDia": 10,
+  "gaps": [
+    2,
+    3,
+    5,
+    7
+  ],
+  "notas": {
+    "prospeccao_27_11": "10/10 abordagens concluídas; lista completa não confirmada",
+    "meta_ciclo_1": "Recuperar investimentos e gastos pessoais até 10/12",
+    "meta_ciclo_2": "11/12 a 10/01: R$ 3.000 livres",
+    "reembolso": "Telegrama DP R$ 78,23, previsto 28/11; fora do negócio",
+    "parcelas": "Clonagem R$ 130,58 total em 7x; Subway R$ 71,44 em 2x; não duplicar",
+    "observacao": "Temperaturas sugeridas; custos de produção e entregas a confirmar; valores zero em propostas significam não informado."
+  },
+  "ultimoBackup": "2026-11-27",
+  "financeiro": [
+    {
+      "data": "2026-11-06",
+      "nome": "Meta Ads — afiliados/serviços a separar",
+      "tipo": "Despesa",
+      "valor": 27.31,
+      "status": "Confirmado",
+      "id": "nwjrrdsp1q1"
+    },
+    {
+      "data": "2026-11-10",
+      "nome": "Meta Ads — afiliados/serviços a separar",
+      "tipo": "Despesa",
+      "valor": 20.49,
+      "status": "Confirmado",
+      "id": "uj6v7afp1q1"
+    },
+    {
+      "data": "2026-11-10",
+      "nome": "Meta Ads — afiliados/serviços a separar",
+      "tipo": "Despesa",
+      "valor": 22.53,
+      "status": "Confirmado",
+      "id": "trr8ms4p1q1"
+    },
+    {
+      "data": "2026-11-13",
+      "nome": "Meta Ads — afiliados/serviços a separar",
+      "tipo": "Despesa",
+      "valor": 40.97,
+      "status": "Confirmado",
+      "id": "nbj3emzp1q1"
+    },
+    {
+      "data": "2026-11-15",
+      "nome": "Meta Ads — afiliados/serviços a separar",
+      "tipo": "Despesa",
+      "valor": 182.12,
+      "status": "Confirmado",
+      "id": "xhtgnp5p1q1"
+    },
+    {
+      "data": "2026-11-10",
+      "nome": "Google Ads — saldo disponível",
+      "tipo": "Crédito",
+      "valor": 40,
+      "status": "Confirmado",
+      "id": "fciht5gp1q1"
+    },
+    {
+      "data": "2026-11-11",
+      "nome": "Ebanx — provável clonagem — categoria a confirmar",
+      "tipo": "Despesa",
+      "valor": 174.34,
+      "status": "Confirmado",
+      "id": "tvk3fj0p1q1"
+    },
+    {
+      "data": "2026-11-21",
+      "nome": "Ebanx — provável clonagem — categoria a confirmar",
+      "tipo": "Despesa",
+      "valor": 159.97,
+      "status": "Confirmado",
+      "id": "hal2985p1q1"
+    },
+    {
+      "data": "2026-11-22",
+      "nome": "Meta Ads cartão — reembolsado",
+      "tipo": "Despesa",
+      "valor": 122.93,
+      "status": "Confirmado",
+      "id": "ak50hr4p1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "nome": "Clonagem PicPay — total 7 parcelas de aproximadamente R$ 18,65; não duplicar parcelas",
+      "tipo": "Despesa",
+      "valor": 130.58,
+      "status": "Confirmado",
+      "id": "3bwoa5sp1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "nome": "Claude — cartão",
+      "tipo": "Despesa",
+      "valor": 118.4,
+      "status": "Confirmado",
+      "id": "mtex1c5p1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "nome": "Parafuzo",
+      "tipo": "Pessoal",
+      "valor": 267,
+      "status": "Confirmado",
+      "id": "qup3jggp1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "nome": "Subway — total parcelado em 2x R$ 35,72",
+      "tipo": "Pessoal",
+      "valor": 71.44,
+      "status": "Confirmado",
+      "id": "dha6w5tp1q1"
+    },
+    {
+      "data": "2026-11-22",
+      "nome": "Bruna (data a conferir)",
+      "tipo": "Recebimento",
+      "valor": 348.5,
+      "status": "Confirmado",
+      "id": "c3wr750p1q1"
+    },
+    {
+      "data": "2026-11-25",
+      "nome": "João — vídeo (data a conferir)",
+      "tipo": "Recebimento",
+      "valor": 120,
+      "status": "Confirmado",
+      "id": "xdq4jkep1q1"
+    },
+    {
+      "data": "2026-11-25",
+      "nome": "João — ajustes (data a conferir)",
+      "tipo": "Recebimento",
+      "valor": 100,
+      "status": "Confirmado",
+      "id": "oj0bdufp1q1"
+    },
+    {
+      "data": "2026-11-25",
+      "nome": "Janja (data a conferir)",
+      "tipo": "Recebimento",
+      "valor": 100,
+      "status": "Confirmado",
+      "id": "zll12ffp1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "Bruna — saldo anterior — data provisória",
+      "tipo": "Recebimento",
+      "valor": 348.5,
+      "status": "Pendente",
+      "id": "0cor6zfp1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "Bruna — mensalidade — data provisória",
+      "tipo": "Recebimento",
+      "valor": 697,
+      "status": "Pendente",
+      "id": "cmjk1ufp1q1"
+    },
+    {
+      "data": "2026-11-10",
+      "nome": "Recursos pessoais — unha/cartão (origem informada; conciliar)",
+      "tipo": "Aporte",
+      "valor": 220,
+      "status": "Estimativa",
+      "id": "l2kdnemp1q1"
+    },
+    {
+      "data": "2026-11-10",
+      "nome": "Recursos pessoais — passagem (origem informada; conciliar)",
+      "tipo": "Aporte",
+      "valor": 200,
+      "status": "Estimativa",
+      "id": "6jeuvf6p1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "ChatGPT — previsão próximo ciclo; vencimento a confirmar",
+      "tipo": "Despesa",
+      "valor": 100,
+      "status": "Pendente",
+      "id": "aebtil3p1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "Claude — previsão próximo ciclo; vencimento a confirmar",
+      "tipo": "Despesa",
+      "valor": 118.4,
+      "status": "Pendente",
+      "id": "wy3ofgsp1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "Clonagem 600 créditos — previsão próximo ciclo; vencimento a confirmar",
+      "tipo": "Despesa",
+      "valor": 150,
+      "status": "Pendente",
+      "id": "vjq0zy6p1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "CapCut — previsão próximo ciclo; vencimento a confirmar",
+      "tipo": "Despesa",
+      "valor": 35,
+      "status": "Pendente",
+      "id": "cbnczsip1q1"
+    },
+    {
+      "data": "2026-12-11",
+      "nome": "Meta Verified — previsão próximo ciclo; vencimento a confirmar",
+      "tipo": "Despesa",
+      "valor": 55,
+      "status": "Pendente",
+      "id": "vm4ze2cp1q1"
+    },
+    {
+      "id": "49el2y7g17f",
+      "data": "2026-11-27",
+      "nome": "Zé Mané",
+      "tipo": "Recebimento",
+      "valor": 437,
+      "status": "Confirmado"
+    }
+  ],
+  "crm": [
+    {
+      "nome": "Bruna — Horizon Óculos",
+      "etapa": "Fechado",
+      "temperatura": "Quente",
+      "valor": 697,
+      "proximo": "Aditivo: 12 Reels/ciclo, 3 ciclos; cobrar saldo R$ 348,50 e mensalidade R$ 697",
+      "data": "",
+      "id": "19t26rzp1q1"
+    },
+    {
+      "nome": "João Nascimento",
+      "etapa": "Fechado",
+      "temperatura": "Quente",
+      "valor": 220,
+      "proximo": "Confirmar aprovação final e entrega dos ajustes",
+      "data": "",
+      "id": "e7meujup1q1"
+    },
+    {
+      "nome": "Janja — Essência da Metamorfose",
+      "etapa": "Fechado",
+      "temperatura": "Quente",
+      "valor": 100,
+      "proximo": "Clone criado; aguardar vídeo de referência; institucional ~50 s",
+      "data": "",
+      "id": "gqvvkd0p1q1"
+    },
+    {
+      "nome": "Zé Mané",
+      "etapa": "Fechado",
+      "temperatura": "Quente",
+      "valor": 437,
+      "proximo": "Retomar contato; pacote 4 vídeos, proposta potencial",
+      "data": "2026-11-27",
+      "id": "8gjw6iop1q1",
+      "contato": "",
+      "nicho": ""
+    },
+    {
+      "nome": "Insano — cachorro-quente",
+      "etapa": "Negociação",
+      "temperatura": "Quente",
+      "valor": 437,
+      "proximo": "Prioridade de contato hoje; pacote 4 vídeos potencial",
+      "data": "2026-11-27",
+      "id": "7pt9rd9p1q1"
+    },
+    {
+      "nome": "Calango do Cerrado",
+      "etapa": "Proposta",
+      "temperatura": "Quente",
+      "valor": 437,
+      "proximo": "Autorizou teste; vídeo 10 s destacando molho; contato mais tarde",
+      "data": "2026-11-27",
+      "id": "y31ib8kp1q1",
+      "contato": "",
+      "nicho": ""
+    },
+    {
+      "nome": "Neide Vieira",
+      "etapa": "Proposta",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Teste e proposta enviados; aguardar retorno",
+      "data": "",
+      "id": "chxrdcfp1q1"
+    },
+    {
+      "nome": "Petsô",
+      "etapa": "Negociação",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Gostaram do teste; aguardar gerente",
+      "data": "",
+      "id": "ysuz3nup1q1"
+    },
+    {
+      "nome": "Maria Tá com Tudo",
+      "etapa": "Negociação",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Respeitar prazo solicitado até segunda-feira",
+      "data": "2026-11-30",
+      "id": "2u8m75mp1q1"
+    },
+    {
+      "nome": "Tibiju",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Abordagem realizada 27/11; aguardar retorno",
+      "data": "",
+      "id": "wkxzjxip1q1"
+    },
+    {
+      "nome": "Açaí Zero Grau",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Abordagem realizada 27/11; aguardar retorno",
+      "data": "",
+      "id": "4dt2yyip1q1"
+    },
+    {
+      "nome": "Madame Lulu",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 97,
+      "proximo": "Aguardar novas fotos; confirmar continuidade e pagamento",
+      "data": "",
+      "id": "trtwz1up1q1"
+    },
+    {
+      "nome": "Dom Onofre",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Confirmar retorno sobre material",
+      "data": "",
+      "id": "6mjq3hqp1q1"
+    },
+    {
+      "nome": "Viva Melhor",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Confirmar retorno sobre vídeo antes/depois",
+      "data": "",
+      "id": "miyq64wp1q1"
+    },
+    {
+      "nome": "Design Casa e Vidro",
+      "etapa": "Negociação",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Validar estrutura do perfil; confirmar escopo comercial",
+      "data": "",
+      "id": "f42i86jp1q1"
+    },
+    {
+      "nome": "M.A.G. — Maurício",
+      "etapa": "Proposta",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Solicitou planos; confirmar proposta vigente",
+      "data": "",
+      "id": "3hs7tx8p1q1"
+    },
+    {
+      "nome": "Helena",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Imagem e prompt preparados; confirmar entrega e condições",
+      "data": "",
+      "id": "y7jv4n3p1q1"
+    },
+    {
+      "nome": "Estúdio Laser",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Confirmar situação comercial",
+      "data": "",
+      "id": "n2zno4wp1q1"
+    },
+    {
+      "nome": "Marcenaria — painel sob medida",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Confirmar retorno do teste",
+      "data": "",
+      "id": "aup5xmyp1q1"
+    },
+    {
+      "nome": "Tapetes personalizados — Vanderlan",
+      "etapa": "Teste",
+      "temperatura": "Morno",
+      "valor": 0,
+      "proximo": "Confirmar retorno da proposta",
+      "data": "",
+      "id": "lhea44gp1q1"
+    },
+    {
+      "nome": "Rei do Smash",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "d2cp9dgp1q1"
+    },
+    {
+      "nome": "Sofia Pizza Frita",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "o7tu9eep1q1"
+    },
+    {
+      "nome": "Hot Chila",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "56u61o9p1q1"
+    },
+    {
+      "nome": "Panificadora Nativas",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "3z9js30p1q1"
+    },
+    {
+      "nome": "Panificadora Guará",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "0donemcp1q1"
+    },
+    {
+      "nome": "Amigo de Pelo",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "3hm7icbp1q1"
+    },
+    {
+      "nome": "Chico Pança",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "2cftugmp1q1"
+    },
+    {
+      "nome": "Rosa do Cerrado Boutique",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "e8zs4z3p1q1"
+    },
+    {
+      "nome": "Glória Bolos Gourmet",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "633jxsjp1q1"
+    },
+    {
+      "nome": "Doutor Pet",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "v3adpipp1q1"
+    },
+    {
+      "nome": "Fonte de Vida",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "kvhhdx0p1q1"
+    },
+    {
+      "nome": "Rubão da Construção",
+      "etapa": "Prospecção",
+      "temperatura": "Frio",
+      "valor": 0,
+      "proximo": "Contato mapeado; confirmar se abordagem foi enviada e número válido",
+      "data": "",
+      "id": "iq6yynbp1q1"
+    }
+  ],
+  "producao": [
+    {
+      "status": "Em produção",
+      "nome": "Bruna — 12 Reels/ciclo; entregas e custos a conferir",
+      "quantidade": 12,
+      "entregues": 0,
+      "prazo": "",
+      "custo": 0,
+      "id": "cgw8av0p1q1"
+    },
+    {
+      "status": "Em produção",
+      "nome": "João — vídeo e ajustes; confirmar entrega",
+      "quantidade": 1,
+      "entregues": 0,
+      "prazo": "",
+      "custo": 0,
+      "id": "po16551p1q1"
+    },
+    {
+      "status": "Em produção",
+      "nome": "Janja — institucional ~50 s; aguarda referência",
+      "quantidade": 1,
+      "entregues": 0,
+      "prazo": "",
+      "custo": 0,
+      "id": "oo4g0f7p1q1"
+    },
+    {
+      "status": "Em produção",
+      "nome": "Calango — teste 10 s autorizado",
+      "quantidade": 1,
+      "entregues": 0,
+      "prazo": "",
+      "custo": 0,
+      "id": "6drksfsp1q1"
+    }
+  ],
+  "contratos": [
+    {
+      "nome": "Bruna — aditivo 26/11; 3 ciclos de 12 Reels; total R$ 2.091",
+      "valor": 697,
+      "status": "Ativo",
+      "vencimento": "",
+      "id": "st4qd0lp1q1"
+    }
+  ],
+  "assinaturas": [
+    {
+      "nome": "ChatGPT",
+      "valor": 100,
+      "vencimento": "2026-12-09",
+      "status": "Confirmado",
+      "id": "cuvrzs6p1q1"
+    },
+    {
+      "nome": "Claude",
+      "valor": 118.4,
+      "vencimento": "2026-12-26",
+      "status": "Confirmado",
+      "id": "cbmd18lp1q1"
+    },
+    {
+      "nome": "Clonagem 600 créditos",
+      "valor": 160,
+      "vencimento": "2026-12-11",
+      "status": "Confirmado",
+      "id": "wskfah7p1q1"
+    },
+    {
+      "nome": "CapCut",
+      "valor": 32.9,
+      "vencimento": "2026-12-05",
+      "status": "Confirmado",
+      "id": "q5fiulhp1q1"
+    },
+    {
+      "nome": "Meta Verified",
+      "valor": 59,
+      "vencimento": "2026-11-21",
+      "status": "Confirmado",
+      "id": "r1hhpjop1q1"
+    },
+    {
+      "nome": "Gemini",
+      "valor": 0,
+      "vencimento": "",
+      "status": "Confirmado",
+      "id": "crp0yg6p1q1"
+    }
+  ],
+  "videos": [],
+  "abordagens": [
+    {
+      "data": "2026-11-27",
+      "nome": "Tibiju",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": "Abordagem realizada 27/11",
+      "id": "w1b41jbp1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "nome": "Açaí Zero Grau",
+      "contato": "",
+      "nicho": "Açaí",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": "Abordagem realizada 27/11",
+      "id": "3ays735p1q1"
+    },
+    {
+      "id": "u0mt4vzwyuw",
+      "data": "2026-11-27",
+      "nome": "Hot Dog no molho 102",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "74a4s3vwyuw",
+      "data": "2026-11-27",
+      "nome": "Point do Espetinho",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "2l1v24nwyuw",
+      "data": "2026-11-27",
+      "nome": "Espetinhos de Pádua",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "pkljt6rwyuw",
+      "data": "2026-11-27",
+      "nome": "José Antônio",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "v1bu1m9wyuw",
+      "data": "2026-11-27",
+      "nome": "Dog do Jhow",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "v2t5cjzwyuw",
+      "data": "2026-11-27",
+      "nome": "Diogo Sérgio",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "xu3ckoswyuw",
+      "data": "2026-11-27",
+      "nome": "Jaqueline Brito",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    },
+    {
+      "id": "bl9zjffwyuw",
+      "data": "2026-11-27",
+      "nome": "Júlio Lopes",
+      "contato": "",
+      "nicho": "",
+      "origem": "Abordagem ativa",
+      "status": "Abordado",
+      "ultimo": "2026-11-27",
+      "proximo": "2026-11-29",
+      "obs": ""
+    }
+  ],
+  "agenda": [
+    {
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Contato com Insano (cachorro-quente) — Remarketing",
+      "cat": "Cliente",
+      "done": true,
+      "obs": "Pacote 4 vídeos potencial",
+      "id": "airwuy8p1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Retomar contato com Zé Mané",
+      "cat": "Cliente",
+      "done": true,
+      "obs": "Pacote 4 vídeos, proposta potencial",
+      "id": "otzrdc4p1q1"
+    },
+    {
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Calango do Cerrado — Remarketing",
+      "cat": "Abordagem",
+      "done": false,
+      "obs": "Contato mais tarde",
+      "id": "at2ydw5p1q1"
+    },
+    {
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Reembolso Telegrama DP R$ 78,23 (previsto)",
+      "cat": "Financeiro",
+      "done": false,
+      "obs": "Fora do negócio",
+      "id": "lzqo1b6p1q1"
+    },
+    {
+      "data": "2026-11-30",
+      "hora": "",
+      "nome": "Retorno Maria Tá com Tudo (prazo até segunda)",
+      "cat": "Cliente",
+      "done": false,
+      "obs": "",
+      "id": "1n70cmxp1q1"
+    },
+    {
+      "id": "su5ypo3qpmb",
+      "data": "2026-11-30",
+      "hora": "",
+      "nome": "Retorno Madame Lulu",
+      "cat": "Cliente",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "4ld2yazqzhi",
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Vídeo Jandia",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "c9dfdggr4q1",
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Contato Esposa Zé Mané",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "j0j57clrbrj",
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Remarketing",
+      "cat": "Abordagem",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "yn1tbjdrfbw",
+      "data": "2026-11-27",
+      "hora": "",
+      "nome": "Fechar com João",
+      "cat": "Abordagem",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "byc78usrlcc",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "10 Abordagens",
+      "cat": "Abordagem",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "qlgsuudrqaz",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Remarketing",
+      "cat": "Abordagem",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "dkadbslru1w",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Vídeo Bruna",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "50r79mfrzfm",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Vídeo Jândia",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "kg00s63s3g8",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Vídeo Zé Mané",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    },
+    {
+      "id": "njxavc9s9f3",
+      "data": "2026-11-28",
+      "hora": "",
+      "nome": "Análise João",
+      "cat": "Produção",
+      "done": false,
+      "obs": ""
+    }
+  ]
+};
 
 const COLL=['financeiro','crm','producao','contratos','assinaturas','videos','abordagens','agenda'];
 function normalize(o){
@@ -284,9 +1103,29 @@ function normalize(o){
   if(!Array.isArray(o.gaps)||o.gaps.length<4)o.gaps=[2,3,5,7];
   return o;
 }
-function load(){try{const s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s))}catch(e){}return normalize(JSON.parse(JSON.stringify(SEED)))}
+function load(){
+  const marker='realouia-backup-2026-11-27-imported';
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){
+      const current=normalize(JSON.parse(s));
+      if(!localStorage.getItem(marker)){
+        const backup=normalize(JSON.parse(JSON.stringify(SEED)));
+        if(confirm('Esta versão contém seu backup de 27/11. Restaurar esse backup no lugar dos dados atuais do navegador? Escolha Cancelar para manter os dados atuais.')){
+          localStorage.setItem(KEY+'-antes-restauracao-20261127',s);
+          localStorage.setItem(marker,'1');
+          return backup;
+        }
+        localStorage.setItem(marker,'1');
+      }
+      return current;
+    }
+    localStorage.setItem(marker,'1');
+  }catch(e){}
+  return normalize(JSON.parse(JSON.stringify(SEED)));
+}
 let d=load();
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){toast('Não consegui salvar no navegador. Exporte um backup!')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){toast('Não consegui salvar no navegador. Exporte um backup!')}queueSync()}
 
 /* ============ constantes ============ */
 const ETAPAS=['Prospecção','Teste','Proposta','Negociação','Fechado','Perdido'];
@@ -431,9 +1270,10 @@ function topbar(){
   return`<div class="top"><div><small class="mut">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small><h1>${TITLES[S.page]}</h1></div><label class="cyc">Ciclo financeiro<select data-ch="cy">${cs.map((c,i)=>`<option value="${i}" ${i===S.cy?'selected':''}>${brS(c.start)} → ${brS(c.end)}</option>`).join('')}</select></label></div>`;
 }
 function banner(){
-  const days=d.ultimoBackup?Math.round((Date.now()-new Date(d.ultimoBackup+'T12:00:00'))/864e5):999;
+  const last=[d.ultimoBackup,SYNC.last?SYNC.last.slice(0,10):''].filter(Boolean).sort().pop();
+  const days=last?Math.round((Date.now()-new Date(last+'T12:00:00'))/864e5):999;
   if(S.page==='dados'||days<=7)return'';
-  return`<div class="banner" ${gt('dados')}>⚠ ${d.ultimoBackup?`Seu último backup foi há ${days} dias.`:'Você ainda não fez nenhum backup.'} Os dados ficam só neste navegador — clique para exportar.</div>`;
+  return`<div class="banner" ${gt('dados')}>⚠ ${last?`Seu último backup foi há ${days} dias.`:'Você ainda não fez nenhum backup.'} Os dados ficam só neste navegador — clique para exportar.</div>`;
 }
 function render(){
   const y=window.scrollY||0;
@@ -711,7 +1551,7 @@ function metas(){
 
 /* ============ DADOS ============ */
 function dados(){
-  return`<div class="grid2c">
+  return syncCard()+`<div class="grid2c">
    <div class="card"><h3>Backup dos dados</h3><p class="mut">Último backup: <b style="color:#fff">${d.ultimoBackup?brDate(d.ultimoBackup):'nunca'}</b></p><div class="acts" style="margin:12px 0"><button class="btn" data-a="bkp">Exportar backup (JSON)</button></div>
     <label class="mform">Importar backup (substitui tudo; aceita o formato antigo)<input type="file" accept=".json" data-ch="restore"></label>
     <p class="note">Os dados ficam só neste navegador (sem senha, sem nuvem). Faça backup toda semana. <b>Nunca publique este arquivo nem o backup num GitHub público</b> — ele contém seus valores e clientes.</p></div>
@@ -863,7 +1703,58 @@ const SUB={
 };
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset&&SUB[f.dataset.s]){e.preventDefault();SUB[f.dataset.s](f)}});
 
-persist();
+/* ============ backup automático no Google Sheets ============ */
+const SKEY='realouia-sync';
+let SYNC=(()=>{const b={url:'',token:'',auto:true,last:'',status:''};try{return{...b,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){return b}})();
+const saveSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SYNC))}catch(e){}};
+let syncTimer=null,syncBusy=false;
+function queueSync(){
+  if(!SYNC.url||!SYNC.token||!SYNC.auto)return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),15000);
+}
+async function syncNow(silent){
+  if(!SYNC.url||!SYNC.token){toast('Cole o link e a senha da planilha em Backup e relatórios');return}
+  if(syncBusy)return;syncBusy=true;
+  const body=JSON.stringify({token:SYNC.token,data:d,sheets:Object.keys(MODS).map(n=>({name:MODS[n].title,...tableData(n,d[MODS[n].key],false)}))});
+  try{
+    let note='';
+    try{
+      const r=await fetch(SYNC.url,{method:'POST',body}),txt=await r.text();let j;
+      try{j=JSON.parse(txt)}catch(_){throw Error('o Google não devolveu a resposta esperada — confira o link (/exec) e se o acesso está como "Qualquer pessoa"')}
+      if(!j.ok)throw Error(j.error||'erro');
+    }catch(e){
+      if(!(e instanceof TypeError))throw e;
+      await fetch(SYNC.url,{method:'POST',body,mode:'no-cors'});note=' (enviado, sem confirmação do Google)';
+    }
+    SYNC.last=new Date().toISOString();SYNC.status='ok'+note;
+    if(!silent)toast('Planilha atualizada ✓'+note);
+  }catch(e){SYNC.status='erro: '+(e.message||e);if(!silent)toast('Falha ao enviar: '+(e.message||e))}
+  finally{syncBusy=false;saveSync();if(S.page==='dados')render()}
+}
+async function syncRestore(){
+  if(!SYNC.url||!SYNC.token){toast('Configure o link e a senha primeiro');return}
+  try{
+    const r=await fetch(SYNC.url+(SYNC.url.includes('?')?'&':'?')+'token='+encodeURIComponent(SYNC.token)),j=JSON.parse(await r.text());
+    if(!j.ok)throw Error(j.error||'erro');
+    if(!confirm('Substituir TODOS os dados deste navegador pelos da planilha?'))return;
+    d=normalize(j.data);initCycle();persist();render();toast('Restaurado da planilha ✓');
+  }catch(e){toast('Não consegui restaurar: '+(e.message||e)+' — use o backup JSON se precisar')}
+}
+function syncCard(){
+  return`<div class="card" style="margin-bottom:14px"><h3>Backup automático no Google Sheets <small>${SYNC.url?(SYNC.auto?'ativo · envia após cada alteração':'ativo · envio manual'):'desativado'}</small></h3>
+   ${SYNC.url?`<p class="mut">Último envio: <b style="color:#fff">${SYNC.last?new Date(SYNC.last).toLocaleString('pt-BR'):'nunca'}</b> · ${esc(SYNC.status||'—')}</p>`:'<p class="mut">Siga o passo a passo no arquivo apps-script-backup.gs (3 minutos) e cole aqui o link gerado.</p>'}
+   <form data-s="syncCfg" class="mform"><div class="grid2"><label class="full">Link do app da web (termina em /exec)<input name="url" value="${esc(SYNC.url)}" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+   <label>Senha (a mesma do script)<input name="token" type="password" value="${esc(SYNC.token)}" required></label>
+   <label>Envio<select name="auto"><option value="1" ${SYNC.auto?'selected':''}>Automático, após cada alteração</option><option value="0" ${!SYNC.auto?'selected':''}>Só quando eu clicar</option></select></label></div>
+   <div class="acts" style="margin-top:12px"><button class="btn">Salvar e enviar agora</button>${SYNC.url?`<button type="button" class="btn ghost" data-a="syncNow">Enviar agora</button><button type="button" class="btn ghost" data-a="syncRestore">Restaurar da planilha</button><button type="button" class="btn danger" data-a="syncOff">Desconectar</button>`:''}</div></form>
+   <p class="note">O link e a senha ficam só neste navegador (não vão no backup JSON). A planilha ganha uma aba por área, e o histórico de versões do Sheets guarda os estados anteriores.</p></div>`;
+}
+ACT.syncNow=()=>syncNow(false);
+ACT.syncRestore=()=>syncRestore();
+ACT.syncOff=()=>{if(!confirm('Desconectar a planilha? Os dados dela continuam lá.'))return;SYNC.url='';SYNC.token='';SYNC.status='';saveSync();render()};
+SUB.syncCfg=f=>{const o=Object.fromEntries(new FormData(f));SYNC.url=String(o.url||'').trim();SYNC.token=String(o.token||'');SYNC.auto=o.auto==='1';saveSync();syncNow(false)};
+
+try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
 render();
 </script>
 </body>
