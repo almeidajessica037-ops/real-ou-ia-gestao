@@ -161,6 +161,17 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--lime);font-weight:700
 details textarea{width:100%;margin:8px 0}
 .fl input[type=file]{width:100%}
 .note{font-size:12px;color:var(--mut);margin-top:8px}
+.mc.wide{width:min(1100px,100%)}
+.lote{border-top:1px solid var(--ln);padding-top:12px;margin-top:12px}.lote:first-of-type{border-top:0;margin-top:0}.loteh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.selbar{position:sticky;top:8px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;border-color:var(--lime)}
+tr.click{cursor:pointer}
+.card.imp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:rgba(181,250,10,.35)}
+.msgc{display:inline-block;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.imptab td{vertical-align:top}.imptab input,.imptab textarea{width:100%;font-size:12px;padding:6px 8px}.imptab textarea{min-width:260px}
+.imptab tr.dup{opacity:.55}
+.drop{border:2px dashed var(--ln);border-radius:14px;padding:22px;text-align:center;cursor:pointer;display:block}.drop:hover{border-color:var(--lime)}
+.mtxt{width:100%;min-height:150px}
+.qd{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 @media(max-width:1000px){.grid2c,.ag{grid-template-columns:1fr}}
 @media(max-width:900px){
  .app{display:block}
@@ -192,7 +203,8 @@ const brS=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7):'';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const waLink=c=>{const n=String(c||'').replace(/\D/g,'');return n.length>=10&&n.length<=13?`https://wa.me/${n.length<=11?'55'+n:n}`:''};
+const waNum=c=>{const n=String(c||'').replace(/\D/g,'');return n.length>=10&&n.length<=13?(n.length<=11?'55'+n:n):''};
+const waLink=(c,txt)=>{const n=waNum(c);return n?`https://web.whatsapp.com/send?phone=${n}${txt?'&text='+encodeURIComponent(txt):''}`:''};
 const nextMon=()=>{let x=addDays(today(),1);while(new Date(x+'T12:00:00').getDay()!==1)x=addDays(x,1);return x};
 const monthRange=ym=>{if(!ym)return['0000-00-00','9999-99-99'];const[y,m]=ym.split('-').map(Number);return[`${ym}-01`,`${ym}-${pad(new Date(y,m,0).getDate())}`]};
 
@@ -1096,11 +1108,12 @@ const SEED={
 
 const COLL=['financeiro','crm','producao','contratos','assinaturas','videos','abordagens','agenda'];
 function normalize(o){
-  const def={meta:3000,preco:437,inicio:today(),metaAbDia:10,gaps:[2,3,5,7],notas:{},ultimoBackup:''};
+  const def={meta:3000,preco:437,inicio:today(),metaAbDia:10,gaps:[1,3,5,7],notas:{},ultimoBackup:''};
   o={...def,...o};
   COLL.forEach(k=>{o[k]=(Array.isArray(o[k])?o[k]:[]).map(r=>({...r,id:r.id||uid()}))});
   o.producao=o.producao.map(r=>({status:'Em produção',...r}));
-  if(!Array.isArray(o.gaps)||o.gaps.length<4)o.gaps=[2,3,5,7];
+  if(!Array.isArray(o.gaps)||o.gaps.length<4)o.gaps=[1,3,5,7];
+  if(!o.migGap1){if(o.gaps[0]===2)o.gaps[0]=1;o.migGap1=true}
   return o;
 }
 function load(){
@@ -1130,10 +1143,10 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){toas
 /* ============ constantes ============ */
 const ETAPAS=['Prospecção','Teste','Proposta','Negociação','Fechado','Perdido'];
 const STAGES=['Abordado','1º remarketing','2º remarketing','Última mensagem'];
-const FINAL=['Respondeu','Pedido finalizado','Sem resposta'];
+const FINAL=['Respondeu','Em teste (prévia)','Pedido finalizado','Sem interesse','Sem resposta'];
 const ABSTATUS=[...STAGES,...FINAL];
 const CATS=['Cliente','Abordagem','Produção','Financeiro','Pessoal','Outro'];
-const BADGE={Quente:'hot',Morno:'warm',Frio:'cold',Fechado:'ok',Perdido:'bad',Confirmado:'ok',Estimativa:'warm',Pendente:'cold',Recebimento:'ok',Despesa:'bad',Pessoal:'warm','Crédito':'cold',Aporte:'cold',Ativo:'ok',Encerrado:'bad',Respondeu:'ok','Pedido finalizado':'ok','Sem resposta':'bad','Última mensagem':'warm','1º remarketing':'cold','2º remarketing':'cold',Entregue:'ok',Aprovado:'ok','Concluído':'ok','Abordagem ativa':'ok','Contato espontâneo':'cold',Negociação:'warm',Proposta:'warm',Teste:'cold'};
+const BADGE={Quente:'hot',Morno:'warm',Frio:'cold',Fechado:'ok',Perdido:'bad',Confirmado:'ok',Estimativa:'warm',Pendente:'cold',Recebimento:'ok',Despesa:'bad',Pessoal:'warm','Crédito':'cold',Aporte:'cold',Ativo:'ok',Encerrado:'bad',Respondeu:'ok','Pedido finalizado':'ok','Sem resposta':'bad','Sem interesse':'bad','Em teste (prévia)':'ok','Última mensagem':'warm','1º remarketing':'cold','2º remarketing':'cold',Entregue:'ok',Aprovado:'ok','Concluído':'ok','Abordagem ativa':'ok','Contato espontâneo':'cold',Negociação:'warm',Proposta:'warm',Teste:'cold'};
 
 /* ============ estado de tela ============ */
 const S={page:'painel',cy:0,filters:{},fopen:{},sort:{financeiro:{k:'data',dir:-1},abordagens:{k:'data',dir:-1},videos:{k:'data',dir:-1}},view:{crm:'lista'},agDay:today(),agM:null,agCat:'',agQ:'',agDone:true,abMonth:today().slice(0,7)};
@@ -1190,8 +1203,9 @@ const MODS={
   fields:[
   {k:'data',l:'Data da abordagem',t:'date'},{k:'nome',l:'Nome / negócio',t:'text',req:1},{k:'contato',l:'WhatsApp / @',t:'text'},{k:'nicho',l:'Nicho',t:'text'},
   {k:'origem',l:'Origem',t:'select',o:['Abordagem ativa','Contato espontâneo']},{k:'status',l:'Status',t:'select',o:ABSTATUS},
-  {k:'ultimo',l:'Último contato',t:'date'},{k:'proximo',l:'Próximo contato',t:'date',due:r=>STAGES.includes(r.status)&&r.proximo&&r.proximo<=today()},{k:'obs',l:'Observação',t:'area'}],
-  rowActs:r=>(STAGES.includes(r.status)?`<button class="ra" title="Enviei a próxima mensagem" data-a="abAdv" data-id="${r.id}">Enviei</button><button class="ra" title="Respondeu" data-a="abSet" data-s="Respondeu" data-id="${r.id}">Respondeu</button><button class="ra" title="Pedido finalizado: sai do remarketing" data-a="abSet" data-s="Pedido finalizado" data-id="${r.id}">Pedido ✓</button>`:'')+`<button class="ra" title="Virar cliente" data-a="abCli" data-id="${r.id}">→ Cliente</button>`},
+  {k:'ultimo',l:'Último contato',t:'date'},{k:'proximo',l:'Próximo contato',t:'date',due:r=>STAGES.includes(r.status)&&r.proximo&&r.proximo<=today()},
+  {k:'msg',l:'Mensagem enviada',t:'area',html:r=>r.msg?`<span class="msgc" title="${esc(r.msg)}">${esc(r.msg.length>70?r.msg.slice(0,70)+'…':r.msg)}</span>`:'<span class="mut">—</span>'},{k:'obs',l:'Observação',t:'area'}],
+  rowActs:r=>(STAGES.includes(r.status)?`<button class="ra" title="Ver mensagem de remarketing e abrir o WhatsApp" data-a="abMsg" data-id="${r.id}">💬 Msg</button><button class="ra" title="Enviei a próxima mensagem" data-a="abAdv" data-id="${r.id}">Enviei</button>${abRespBtns(r)}`:'')+`<button class="ra" title="Virar cliente" data-a="abCli" data-id="${r.id}">→ Cliente</button>`},
  videos:{title:'Vídeos',key:'videos',def:()=>({data:today(),formato:'Reels',status:'Roteiro'}),top:()=>vidTop(),fields:[
   {k:'data',l:'Data',t:'date'},{k:'nome',l:'Título / descrição',t:'text',req:1},{k:'cliente',l:'Cliente',t:'text',dl:'clientes'},
   {k:'formato',l:'Formato',t:'select',o:['Reels','Stories','Carrossel','Institucional','Teste','Ajuste','Outro']},
@@ -1262,7 +1276,7 @@ function closeModal(){$('#modal').innerHTML=''}
 
 /* ============ estrutura ============ */
 function side(){
-  const t=today(),badge={agenda:d.agenda.filter(x=>!x.done&&x.data<=t).length,abordagens:queue().length};
+  const t=today(),badge={agenda:d.agenda.filter(x=>!x.done&&x.data<=t).length,remk:queue().length};
   return`<aside class="side"><div class="logo">${LOGO}<b>Real ou <em>IA</em></b></div>${NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,l,i])=>`<button class="nav ${S.page===id?'on':''}" data-a="nav" data-p="${id}">${ic(i)}<span>${l}</span>${badge[id]?`<span class="n">${badge[id]}</span>`:''}</button>`).join('')).join('')}</aside>`;
 }
 function topbar(){
@@ -1443,18 +1457,19 @@ const refresh=n=>{const b=$('#mbody');if(b)b.innerHTML=modBody(n)};
 function abTop(){
   const ym=S.abMonth,[a,b]=monthRange(ym),rm=d.abordagens.filter(r=>r.data>=a&&r.data<=b);
   const at=rm.filter(r=>r.origem==='Abordagem ativa'),es=rm.filter(r=>r.origem!=='Abordagem ativa');
-  const resp=at.filter(r=>['Respondeu','Pedido finalizado'].includes(r.status)).length;
+  const RESP=['Respondeu','Em teste (prévia)','Pedido finalizado','Sem interesse'],resp=at.filter(r=>RESP.includes(r.status)).length;
   const fin=rm.filter(r=>r.status==='Pedido finalizado').length;
   const rem=rm.filter(r=>STAGES.slice(1).includes(r.status)).length;
   const rg=ym?{data__a:a,data__b:b}:{};
   const q=queue(),hoje=d.abordagens.filter(r=>r.data===today()&&r.origem==='Abordagem ativa').length;
   return`
+  <div class="card imp" style="margin-bottom:14px"><div><h3 style="margin:0">📄 Importar prospecção do dia (PDF)</h3><p class="mut" style="margin:4px 0 0">Envie o PDF que a IA gerou: as empresas entram como "Abordado" e o 1º remarketing já fica marcado para o dia seguinte.</p></div><button class="btn" data-a="impOpen">Importar PDF</button></div>
   <div class="card" style="margin-bottom:14px"><h3>Resumo ${ym?'do mês':'geral'} <span><label class="cyc">Mês <input type="month" value="${ym}" data-ch="abM"></label> <button class="btn ghost sm" data-a="abAll">Ver tudo</button></span></h3>
    <div class="kpis" style="margin-bottom:0">
     ${kpi('Abordagens feitas',at.length,'ativas (orgânico)','abordagens',{...rg,origem:'Abordagem ativa'},'good')}
     ${kpi('Contatos fora da abordagem',es.length,'espontâneos','abordagens',{...rg,origem:'Contato espontâneo'})}
     ${kpi('Total de contatos',rm.length,'saldo do período','abordagens',rg)}
-    ${kpi('Responderam',resp,at.length?(resp/at.length*100).toFixed(0)+'% das abordagens':'—','abordagens',{...rg,origem:'Abordagem ativa',status:['Respondeu','Pedido finalizado']})}
+    ${kpi('Responderam',resp,at.length?(resp/at.length*100).toFixed(0)+'% das abordagens':'—','abordagens',{...rg,origem:'Abordagem ativa',status:RESP})}
     ${kpi('Pedidos finalizados',fin,'não entram no remarketing','abordagens',{...rg,status:'Pedido finalizado'},'good')}
     ${kpi('Em remarketing',rem,'1º, 2º e última','abordagens',{...rg,status:STAGES.slice(1)})}
     ${kpi('Hoje',`${hoje}/${d.metaAbDia||10}`,'meta de abordagens','abordagens',{data__a:today(),data__b:today(),origem:'Abordagem ativa'},hoje>=(d.metaAbDia||10)?'good':'warn')}
@@ -1464,8 +1479,8 @@ function abTop(){
   </div>
   <div class="grid2c">
    <div class="card"><h3>Fila de remarketing de hoje <small>${q.length} contato(s)</small></h3>
-    ${q.length?`<ul class="list">${q.map(r=>{const next=STAGES[STAGES.indexOf(r.status)+1];return`<li><div class="tx"><b>${esc(r.nome)}${r.contato&&waLink(r.contato)?` · <a class="wa" target="_blank" rel="noopener" href="${waLink(r.contato)}">WhatsApp</a>`:''}</b><small>${next?`Enviar: ${next}`:'Sem resposta após a última mensagem'} · previsto ${brS(r.proximo)}</small></div><span class="rb"><button class="ra" data-a="abAdv" data-id="${r.id}">${next?'Enviei':'Encerrar'}</button><button class="ra" data-a="abSet" data-s="Respondeu" data-id="${r.id}">Respondeu</button><button class="ra" data-a="abSet" data-s="Pedido finalizado" data-id="${r.id}">Pedido ✓</button></span></li>`}).join('')}</ul>`:'<p class="mut">Nada para enviar hoje. 🎉</p>'}
-    <p class="note">Quem está em "Pedido finalizado", "Respondeu" ou "Sem resposta" nunca entra na fila. A cadência dos dias está em Metas.</p></div>
+    ${q.length?`<ul class="list">${q.map(r=>{const next=STAGES[STAGES.indexOf(r.status)+1];return`<li><div class="tx"><b>${esc(r.nome)}${r.contato&&waLink(r.contato)?` · <a class="wa" target="_blank" rel="noopener" href="${waLink(r.contato)}">WhatsApp</a>`:''}</b><small>${next?`Enviar: ${next}`:'Sem resposta após a última mensagem'} · previsto ${brS(r.proximo)}</small></div><span class="rb">${next?`<button class="ra" data-a="abMsg" data-id="${r.id}" title="Mensagem pronta + WhatsApp Web">💬 Msg</button>`:''}<button class="ra" data-a="abAdv" data-id="${r.id}">${next?'Enviei':'Encerrar'}</button>${abRespBtns(r)}</span></li>`}).join('')}</ul>`:'<p class="mut">Nada para enviar hoje. 🎉</p>'}
+    <p class="note">Quem está em "Respondeu", "Em teste (prévia)", "Pedido finalizado", "Sem interesse" ou "Sem resposta" nunca entra na fila. A cadência dos dias está em Metas.</p></div>
    <div class="card"><h3>Adicionar abordagem</h3>
     <form data-s="abQuick" class="qa" style="grid-template-columns:1fr 1fr">
      <input id="qn" name="nome" placeholder="Nome / negócio" required style="grid-column:1/-1"><input name="contato" placeholder="WhatsApp ou @"><input name="nicho" placeholder="Nicho">
@@ -1753,6 +1768,300 @@ ACT.syncNow=()=>syncNow(false);
 ACT.syncRestore=()=>syncRestore();
 ACT.syncOff=()=>{if(!confirm('Desconectar a planilha? Os dados dela continuam lá.'))return;SYNC.url='';SYNC.token='';SYNC.status='';saveSync();render()};
 SUB.syncCfg=f=>{const o=Object.fromEntries(new FormData(f));SYNC.url=String(o.url||'').trim();SYNC.token=String(o.token||'');SYNC.auto=o.auto==='1';saveSync();syncNow(false)};
+
+/* ============ IMPORTAÇÃO DO PDF DE PROSPECÇÃO ============ */
+const MESES={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+const PHONE_RE=/(?:\+?\s*55[\s.-]*)?\(?\b\d{2}\)?[\s.-]*9?[\s.-]*\d{4}[\s.-]*\d{4}\b/;
+const LBL={
+  nome:/^(?:nome(?: da empresa| do neg[oó]cio| do estabelecimento)?|empresa|neg[oó]cio|estabelecimento|loja|raz[aã]o social|cliente|lead)\s*[:\-–]\s*/i,
+  contato:/^(?:telefone|tel\.?|whats(?:app)?|wpp|zap|celular|contato|n[uú]mero|fone)\s*[:\-–]\s*/i,
+  msg:/^(?:mensagem(?: enviada)?|msg|abordagem(?: enviada)?|texto(?: enviado)?|primeira mensagem|script)\s*[:\-–]\s*/i,
+  nicho:/^(?:nicho|segmento|ramo|categoria|setor|tipo)\s*[:\-–]\s*/i,
+  data:/^(?:data(?: do envio| da abordagem| de envio)?|enviado em|dia)\s*[:\-–]\s*/i,
+  ig:/^(?:instagram|insta|@)\s*[:\-–]\s*/i,
+  local:/^(?:cidade|bairro|endere[cç]o|local(?:iza[cç][aã]o)?|regi[aã]o)\s*[:\-–]\s*/i,
+  status:/^(?:status|situa[cç][aã]o)\s*[:\-–]\s*/i
+};
+function findDate(txt){
+  let m=txt.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/);
+  if(m){let y=+m[3];if(y<100)y+=2000;return`${y}-${pad(+m[2])}-${pad(+m[1])}`}
+  m=norm(txt).match(/\b(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?/);
+  if(m)return`${m[3]||today().slice(0,4)}-${pad(MESES[m[2]])}-${pad(+m[1])}`;
+  m=txt.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);if(m)return m[0];
+  return'';
+}
+const cleanName=s=>String(s||'').replace(/^\s*(?:\d{1,3}\s*[.)\-–º°]\s*|[•\-–*]\s*)/,'').replace(LBL.nome,'').replace(/\s*[|·].*$/,'').replace(PHONE_RE,'').replace(/[\s:\-–]+$/,'').trim();
+const cleanMsg=s=>String(s||'').replace(/^["“”']+|["“”']+$/g,'').replace(/\s+/g,' ').trim();
+
+function parseBlock(lines){
+  const r={nome:'',contato:'',msg:'',nicho:'',data:'',extra:[]};let cur=null;
+  lines.forEach((ln,i)=>{
+    const raw=ln.trim();if(!raw)return;
+    // linha de tabela "a | b | c"
+    if(raw.includes(' | ')&&PHONE_RE.test(raw)&&!Object.values(LBL).some(re=>re.test(raw))){
+      const cells=raw.split(' | ').map(x=>x.trim()).filter(Boolean);
+      cells.forEach(c=>{
+        if(!r.contato&&PHONE_RE.test(c)&&c.replace(/\D/g,'').length>=10&&c.replace(/\D/g,'').length<=13&&c.length<25){r.contato=c.match(PHONE_RE)[0].trim();return}
+        if(findDate(c)&&c.length<20){r.data=r.data||findDate(c);return}
+        if(/^\d{1,3}$/.test(c))return;
+        if(!r.nome){r.nome=cleanName(c);return}
+        if(c.length>60){r.msg=r.msg?r.msg+' '+c:c;return}
+        if(!r.nicho&&c.length<40){r.nicho=c;return}
+        r.extra.push(c);
+      });
+      cur='msg';return;
+    }
+    const k=Object.keys(LBL).find(k=>LBL[k].test(raw));
+    if(k){
+      const v=raw.replace(LBL[k],'').trim();cur=k;
+      if(k==='nome')r.nome=r.nome||cleanName(v);
+      else if(k==='contato'){const m=v.match(PHONE_RE);r.contato=m?m[0].trim():v}
+      else if(k==='data')r.data=findDate(v);
+      else if(k==='msg')r.msg=v;
+      else if(k==='nicho')r.nicho=v;
+      else r.extra.push(raw);
+      return;
+    }
+    if(cur==='msg'){if(raw.includes(' | ')){cur=null;return}r.msg+=(r.msg?' ':'')+raw;return}
+    if(i===0||!r.nome){
+      const pm=raw.match(PHONE_RE);
+      if(pm&&!r.contato)r.contato=pm[0].trim();
+      const n=cleanName(raw);if(n&&n.length<=80){r.nome=r.nome||n;return}
+    }
+    const pm=raw.match(PHONE_RE);if(pm&&!r.contato){r.contato=pm[0].trim();return}
+    if(/^["“]/.test(raw)||raw.length>70){cur='msg';r.msg+=(r.msg?' ':'')+raw;return}
+    r.extra.push(raw);
+  });
+  r.msg=cleanMsg(r.msg);
+  return r;
+}
+
+function parseProspect(text){
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());
+  const date=findDate(text);
+  const isStart=(l,hasName)=>/^\s*\d{1,3}\s*[.)º°]\s*\S/.test(l)||/^\s*\d{1,3}\s+[-–]\s+\S/.test(l)||/^\s*(?:empresa|lead|cliente|contato|prospect)\s*(?:n[º°o]\.?\s*)?#?\d+\b/i.test(l)||(hasName&&LBL.nome.test(l.trim()));
+  let blocks=[],cur=null,head=[];
+  // modo tabela: várias linhas com " | " e telefone
+  const tab=lines.filter(l=>l.includes(' | ')&&PHONE_RE.test(l));
+  if(tab.length>=2&&tab.length>=lines.filter(l=>PHONE_RE.test(l)).length*0.7){
+    blocks=tab.map(l=>[l]);head=lines.filter(l=>!tab.includes(l)&&!l.includes(' | '));
+  }else{
+    lines.forEach(l=>{
+      const hasName=cur&&cur.some(x=>LBL.nome.test(x.trim()));
+      if(isStart(l,hasName)){cur=[l];blocks.push(cur)}
+      else if(cur)cur.push(l);
+      else head.push(l);
+    });
+    if(!blocks.length){
+      // sem numeração: cada telefone fecha um bloco
+      cur=[];lines.forEach(l=>{cur.push(l);if(PHONE_RE.test(l)&&!LBL.msg.test(l.trim())){blocks.push(cur);cur=[]}});
+      if(cur.length&&blocks.length)blocks[blocks.length-1].push(...cur);
+      head=[];
+    }
+  }
+  // mensagem padrão (mesma para todas) no cabeçalho
+  let globalMsg='';
+  const hb=parseBlock(head);if(hb.msg)globalMsg=hb.msg;
+  const rows=blocks.map(parseBlock).filter(r=>r.nome||r.contato).map(r=>({...r,msg:r.msg||globalMsg}));
+  return{date,rows};
+}
+
+function loadPDFJS(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{if(!window.pdfjsLib)return rej();window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib)};
+    s.onerror=()=>rej();document.head.appendChild(s)});
+}
+async function pdfText(file){
+  const lib=await loadPDFJS(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let out=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const pg=await doc.getPage(p),tc=await pg.getTextContent();
+    const items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0}));
+    items.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const rows=[];items.forEach(it=>{const r=rows.find(r=>Math.abs(r.y-it.y)<3);if(r)r.it.push(it);else rows.push({y:it.y,it:[it]})});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.it.sort((a,b)=>a.x-b.x);let line='',end=null;
+      r.it.forEach(it=>{if(end!==null){const gap=it.x-end;line+=gap>18?' | ':(gap>1.5&&!line.endsWith(' ')&&!it.s.startsWith(' ')?' ':'')}line+=it.s;end=it.x+it.w});
+      out.push(line.replace(/\s{2,}/g,' ').trim())});
+  }
+  return out.join('\n');
+}
+
+const IMP={rows:[],date:'',file:''};
+const digits=c=>String(c||'').replace(/\D/g,'').slice(-8);
+function impDup(r){const dg=digits(r.contato);return d.abordagens.find(x=>(dg.length===8&&digits(x.contato)===dg)||(r.nome&&norm(x.nome).trim()===norm(r.nome).trim()))}
+const IA_PROMPT=`Gere o PDF da prospecção de hoje assim, uma empresa por bloco:
+
+Data: DD/MM/AAAA
+
+1. Empresa: [nome da empresa]
+Telefone: [WhatsApp com DDD]
+Nicho: [segmento]
+Mensagem: [mensagem exata que foi enviada]
+
+2. Empresa: ...`;
+function impModal(){
+  const rows=IMP.rows;
+  const body=rows.length?`<div class="scroll" style="margin-top:12px"><table class="imptab"><thead><tr><th><input type="checkbox" data-i="impAll" ${rows.every(r=>r.on)?'checked':''}></th><th>Empresa</th><th>WhatsApp</th><th>Nicho</th><th>Mensagem enviada</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.dup?'dup':''}"><td><input type="checkbox" data-i="impRow" data-n="${i}" ${r.on?'checked':''}></td><td><input data-i="impF" data-n="${i}" data-k="nome" value="${esc(r.nome)}"></td><td><input data-i="impF" data-n="${i}" data-k="contato" value="${esc(r.contato)}" style="min-width:130px">${waLink(r.contato)?'':'<small style="color:var(--red)">número inválido</small>'}</td><td><input data-i="impF" data-n="${i}" data-k="nicho" value="${esc(r.nicho)}"></td><td><textarea rows="2" data-i="impF" data-n="${i}" data-k="msg">${esc(r.msg)}</textarea></td><td>${r.dup?`<span class="badge warm" title="Já existe: ${esc(r.dup.nome)} (${esc(r.dup.status)})">Já cadastrada</span>`:'<span class="badge ok">Nova</span>'}</td></tr>`).join('')}</tbody></table></div>
+   <p class="note">${rows.filter(r=>r.on).length} de ${rows.length} marcada(s). As que já estão cadastradas vêm desmarcadas para não duplicar nem reiniciar o remarketing delas. Confira e corrija o que precisar antes de salvar.</p>`:'';
+  modal(`<div class="mform"><h3>Importar prospecção (PDF)</h3>
+   <label class="drop" for="impFile">${IMP.file?`📄 <b>${esc(IMP.file)}</b> · clique para trocar`:'📄 Clique aqui para escolher o PDF da prospecção'}<input id="impFile" type="file" accept="application/pdf,.pdf,.txt" data-ch="impFile" style="display:none"></label>
+   <details style="margin-top:10px"><summary>O PDF não leu direito? Cole o texto aqui</summary><textarea id="impTxt" rows="6" style="width:100%;margin-top:8px" placeholder="Cole o conteúdo da prospecção"></textarea><button type="button" class="btn ghost sm" data-a="impPaste">Ler texto colado</button></details>
+   <details style="margin-top:6px"><summary>Modelo para pedir à IA (leitura mais certeira)</summary><textarea rows="9" readonly style="width:100%;margin-top:8px">${esc(IA_PROMPT)}</textarea><button type="button" class="btn ghost sm" data-a="impCopyPrompt">Copiar modelo</button></details>
+   <div class="grid2" style="margin-top:12px"><label>Data em que as mensagens foram enviadas<input type="date" data-i="impDate" value="${esc(IMP.date||today())}"></label><label>1º remarketing<input disabled value="${brDate(addDays(IMP.date||today(),d.gaps[0]??1))}"></label></div>
+   ${body}
+   <div class="mact"><button type="button" class="btn ghost" data-a="closeModal">Cancelar</button>${rows.length?`<button type="button" class="btn" data-a="impSave">Importar ${rows.filter(r=>r.on).length} empresa(s)</button>`:''}</div></div>`);
+  const mc=$('.mc');if(mc)mc.classList.add('wide');
+}
+function impLoad(text,fname){
+  const{date,rows}=parseProspect(text);
+  IMP.file=fname||IMP.file;if(date)IMP.date=date;
+  IMP.rows=rows.map(r=>{const dup=impDup(r);return{...r,dup,on:!dup}});
+  impModal();
+  toast(rows.length?`${rows.length} empresa(s) encontrada(s) — confira antes de importar`:'Não encontrei empresas nesse arquivo. Tente colar o texto.');
+}
+ACT.impOpen=()=>{IMP.rows=[];IMP.date=today();IMP.file='';impModal()};
+ACT.impPaste=()=>{const t=$('#impTxt');if(t&&t.value.trim())impLoad(t.value,'texto colado')};
+ACT.impCopyPrompt=()=>{navigator.clipboard.writeText(IA_PROMPT).then(()=>toast('Modelo copiado ✓'),()=>toast('Não consegui copiar'))};
+HND.impFile=async t=>{const f=t.files&&t.files[0];if(!f)return;
+  try{toast('Lendo o PDF…');const txt=/\.txt$/i.test(f.name)?await f.text():await pdfText(f);impLoad(txt,f.name)}
+  catch(e){console.error(e);toast('Não consegui ler esse PDF. Use "Cole o texto aqui".')}};
+HND.impDate=t=>{IMP.date=t.value;const l=$$('.mc .grid2 input')[1];if(l)l.value=brDate(addDays(t.value||today(),d.gaps[0]??1))};
+HND.impF=t=>{const r=IMP.rows[+t.dataset.n];if(r)r[t.dataset.k]=t.value};
+HND.impRow=t=>{const r=IMP.rows[+t.dataset.n];if(r)r.on=t.checked;impBtn()};
+HND.impAll=t=>{IMP.rows.forEach(r=>r.on=t.checked);$$('[data-i=impRow]').forEach(c=>c.checked=t.checked);impBtn()};
+function impBtn(){const b=$('[data-a=impSave]');if(b)b.textContent=`Importar ${IMP.rows.filter(r=>r.on).length} empresa(s)`}
+ACT.impSave=()=>{
+  const dt=IMP.date||today(),sel=IMP.rows.filter(r=>r.on&&(r.nome||r.contato));
+  if(!sel.length){toast('Nenhuma empresa marcada');return}
+  sel.forEach(r=>d.abordagens.push({id:uid(),data:dt,nome:(r.nome||r.contato).trim(),contato:(r.contato||'').trim(),nicho:(r.nicho||'').trim(),origem:'Abordagem ativa',status:'Abordado',ultimo:dt,proximo:addDays(dt,d.gaps[0]??1),msg:(r.msg||'').trim(),obs:'Importado do PDF'+(IMP.file&&IMP.file!=='texto colado'?' ('+IMP.file+')':'')}));
+  const rd=addDays(dt,d.gaps[0]??1),tn=`1º remarketing — ${sel.length} empresa(s) abordadas em ${brS(dt)}`;
+  if(!d.agenda.some(x=>x.data===rd&&x.nome===tn))d.agenda.push({id:uid(),data:rd,hora:'',nome:tn,cat:'Abordagem',done:false,obs:'Abra Abordagens → Fila de remarketing'});
+  persist();closeModal();S.page='remk';render();window.scrollTo(0,0);
+  toast(`${sel.length} empresa(s) importada(s) ✓ 1º remarketing em ${brDate(rd)}`);
+};
+
+/* ============ respostas: sem interesse / pediu prévia ============ */
+function abRespBtns(r){return`<button class="ra" title="Respondeu (conversa em andamento)" data-a="abSet" data-s="Respondeu" data-id="${r.id}">Respondeu</button><button class="ra" title="Pediu a prévia: vai para a fase de teste em Clientes" data-a="abTeste" data-id="${r.id}">Prévia 🧪</button><button class="ra" title="Não tem interesse: finaliza" data-a="abSet" data-s="Sem interesse" data-id="${r.id}">Sem interesse</button><button class="ra" title="Pedido finalizado: sai do remarketing" data-a="abSet" data-s="Pedido finalizado" data-id="${r.id}">Pedido ✓</button>`}
+ACT.abTeste=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id);if(!r)return;
+  r.status='Em teste (prévia)';r.ultimo=today();r.proximo='';
+  const c=d.crm.find(x=>norm(x.nome)===norm(r.nome)||(digits(x.contato).length===8&&digits(x.contato)===digits(r.contato)));
+  if(c){if(!['Fechado','Perdido'].includes(c.etapa))c.etapa='Teste';c.proximo='Preparar e enviar a prévia';c.data=c.data||today()}
+  else d.crm.push({id:uid(),nome:r.nome,etapa:'Teste',temperatura:'Quente',valor:0,proximo:'Preparar e enviar a prévia',data:today(),contato:r.contato||'',nicho:r.nicho||''});
+  persist();render();toast('Movido para fase de teste ✓ (está em Clientes)')};
+
+/* ============ mensagens de remarketing ============ */
+function offerOf(r){
+  const m=norm(r.msg+' '+(r.obs||''));
+  if(/avatar/.test(m))return'o vídeo com avatar de IA';
+  if(/video|reels|anuncio/.test(m)&&/\bia\b|inteligencia artificial/.test(m))return'os vídeos com IA';
+  if(/video|reels/.test(m))return'os vídeos';
+  if(/\bsite\b|landing|pagina/.test(m))return'o site';
+  if(/post|arte|carrossel|instagram/.test(m))return'os posts para o Instagram';
+  return'a ideia que te mandei';
+}
+function remkMsg(r,stage){
+  const nome=r.nome||'sua empresa',of=offerOf(r),pv=/previa|teste|gratis|gratuit|amostra/.test(norm(r.msg))?'a prévia gratuita':'uma prévia gratuita',
+        seg=r.nicho?` de ${r.nicho.toLowerCase()}`:'',quando=r.data===addDays(today(),-1)?'de ontem':'anterior';
+  if(stage==='1º remarketing')return`Oi, tudo bem? 😊 Passando só pra saber se você conseguiu ver minha mensagem ${quando} sobre ${of} para a ${nome}. Se quiser, eu preparo ${pv} pra você ver como ficaria, sem compromisso nenhum!`;
+  if(stage==='2º remarketing')return`Oi! Voltei aqui porque fiz recentemente um trabalho parecido para outro negócio${seg} e o resultado chamou bastante atenção nas redes. Acho que ficaria muito legal para a ${nome} também. Posso te mandar ${pv} pra você avaliar? Leva só 1 minutinho pra ver 🙂`;
+  if(stage==='Última mensagem')return`Oi! Prometo que essa é minha última mensagem pra não te incomodar 😊 Se em algum momento você quiser ${of} para a ${nome}, é só me chamar aqui que eu preparo ${pv} pra você. Sucesso por aí! 🚀`;
+  return r.msg||'';
+}
+ACT.abMsg=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id);if(!r)return;
+  const next=STAGES[STAGES.indexOf(r.status)+1]||'Última mensagem',txt=remkMsg(r,next),ok=!!waLink(r.contato);
+  modal(`<div class="mform"><h3>${esc(next)} · ${esc(r.nome)}</h3>
+   ${r.msg?`<p class="mut" style="margin-bottom:8px"><b>Mensagem original (${brS(r.data)}):</b> ${esc(r.msg)}</p>`:''}
+   <label>Mensagem sugerida (pode editar)<textarea id="remkTxt" class="mtxt">${esc(txt)}</textarea></label>
+   <div class="qd">${STAGES.slice(1).map(s=>`<button type="button" class="btn ${s===next?'':'ghost'} sm" data-a="abMsgStage" data-id="${r.id}" data-s="${s}">${s}</button>`).join('')}</div>
+   ${ok?'':'<p class="note" style="color:var(--red)">Esse contato não tem um WhatsApp válido. Corrija em ✎ Editar.</p>'}
+   <div class="mact"><button type="button" class="btn ghost" data-a="closeModal">Fechar</button><button type="button" class="btn ghost" data-a="abMsgCopy">Copiar</button>${ok?`<button type="button" class="btn" data-a="abMsgWa" data-id="${r.id}">Abrir no WhatsApp Web</button>`:''}<button type="button" class="btn" data-a="abMsgSent" data-id="${r.id}">Marcar como enviada ✓</button></div></div>`)};
+ACT.abMsgStage=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id),x=$('#remkTxt');if(r&&x)x.value=remkMsg(r,t.dataset.s);$$('[data-a=abMsgStage]').forEach(b=>b.classList.toggle('ghost',b!==t))};
+ACT.abMsgCopy=()=>{const x=$('#remkTxt');navigator.clipboard.writeText(x?x.value:'').then(()=>toast('Mensagem copiada ✓'),()=>toast('Não consegui copiar'))};
+ACT.abMsgWa=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id),x=$('#remkTxt');window.open(waLink(r.contato,x?x.value:''),'whatsapp')};
+ACT.abMsgSent=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id);if(r)abAdvance(r);persist();closeModal();render();toast('Remarketing registrado ✓')};
+
+/* ============ ABA REMARKETING EM LOTES ============ */
+const $$=s=>[...document.querySelectorAll(s)];
+ICONS.layers='<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/>';
+{const g=NAV[0][1],i=g.findIndex(x=>x[0]==='abordagens');g.splice(i+1,0,['remk','Remarketing (lotes)','layers']);TITLES.remk='Remarketing em lotes'}
+S.sel=new Set();
+function abToTeste(r){
+  r.status='Em teste (prévia)';r.ultimo=today();r.proximo='';
+  const c=d.crm.find(x=>norm(x.nome)===norm(r.nome)||(digits(x.contato).length===8&&digits(x.contato)===digits(r.contato)));
+  if(c){if(!['Fechado','Perdido'].includes(c.etapa))c.etapa='Teste';c.proximo='Preparar e enviar a prévia';c.data=c.data||today()}
+  else d.crm.push({id:uid(),nome:r.nome,etapa:'Teste',temperatura:'Quente',valor:0,proximo:'Preparar e enviar a prévia',data:today(),contato:r.contato||'',nicho:r.nicho||''});
+}
+ACT.abTeste=t=>{const r=d.abordagens.find(x=>x.id===t.dataset.id);if(!r)return;abToTeste(r);persist();render();toast('Movido para fase de teste ✓ (está em Clientes)')};
+
+/* grupos: remarketing pendente (até hoje) por dia da abordagem + etapa */
+function remkGroups(){
+  const g={};queue().forEach(r=>{const next=STAGES[STAGES.indexOf(r.status)+1]||'Encerrar (sem resposta)',k=r.data+'|'+next;(g[k]=g[k]||{data:r.data,next,rows:[]}).rows.push(r)});
+  const ord=s=>{const i=STAGES.indexOf(s);return i<0?9:i};
+  return Object.values(g).sort((a,b)=>a.data.localeCompare(b.data)||ord(a.next)-ord(b.next));
+}
+const selBox=r=>`<input type="checkbox" data-i="sel" data-id="${r.id}" ${S.sel.has(r.id)?'checked':''}>`;
+function remkRow(r,showNext){
+  const wa=waLink(r.contato);
+  return`<tr><td>${selBox(r)}</td><td><b>${esc(r.nome)}</b>${r.nicho?`<br><small class="mut">${esc(r.nicho)}</small>`:''}</td><td>${wa?`<a class="wa" target="whatsapp" href="${wa}">${esc(r.contato)}</a>`:`<span class="mut">${esc(r.contato||'—')}</span>`}</td><td><span class="badge ${BADGE[r.status]||'n'}">${esc(r.status)}</span></td><td>${r.proximo?`<span class="${r.proximo<today()?'due':''}">${brS(r.proximo)}</span>`:'—'}</td><td>${r.msg?`<span class="msgc" title="${esc(r.msg)}">${esc(r.msg)}</span>`:'<span class="mut">—</span>'}</td><td class="ac">${STAGES.includes(r.status)&&showNext?`<button class="ra" data-a="abMsg" data-id="${r.id}">💬 Msg</button>`:''}<button class="ra" title="Editar" data-a="edit" data-m="abordagens" data-id="${r.id}">✎</button></td></tr>`;
+}
+const loteBar=ids=>`<div class="acts" style="flex-wrap:wrap;gap:6px;margin:8px 0"><button class="btn sm" data-a="seqStart" data-ids="${ids.join(',')}">▶ Enviar em sequência (${ids.length})</button><button class="btn ghost sm" data-a="selAll" data-ids="${ids.join(',')}">Selecionar todos</button></div>`;
+const tbl=(rows,showNext)=>`<div class="scroll"><table><thead><tr><th></th><th>Empresa</th><th>WhatsApp</th><th>Status</th><th>Próximo</th><th>Mensagem enviada</th><th></th></tr></thead><tbody>${rows.map(r=>remkRow(r,showNext)).join('')}</tbody></table></div>`;
+function remkPage(){
+  const t=today(),gs=remkGroups(),novos=d.abordagens.filter(r=>r.data===t&&r.origem==='Abordagem ativa'),totRem=gs.reduce((a,g)=>a+g.rows.length,0);
+  const n=S.sel.size;
+  // histórico por dia
+  const dias=[...new Set(d.abordagens.filter(r=>r.origem==='Abordagem ativa').map(r=>r.data).filter(Boolean))].sort().reverse().slice(0,21);
+  const cnt=(rs,f)=>rs.filter(f).length;
+  return`
+  <div class="card imp" style="margin-bottom:14px"><div><h3 style="margin:0">📄 Importar prospecção do dia (PDF)</h3><p class="mut" style="margin:4px 0 0">As empresas do PDF entram como lote de abordagem do dia, e o 1º remarketing já fica marcado para o dia seguinte.</p></div><button class="btn" data-a="impOpen">Importar PDF</button></div>
+  <div class="kpis">
+   ${kpi('Abordagens novas hoje',`${novos.length}/${d.metaAbDia||10}`,'lote de '+brS(t),'abordagens',{data__a:t,data__b:t,origem:'Abordagem ativa'},novos.length>=(d.metaAbDia||10)?'good':'warn')}
+   ${kpi('Remarketing para hoje',totRem,`${gs.length} lote(s) de dias anteriores`,'','',totRem?'warn':'good')}
+   ${kpi('Em fase de teste',d.abordagens.filter(r=>r.status==='Em teste (prévia)').length,'pediram a prévia','abordagens',{status:'Em teste (prévia)'})}
+   ${kpi('Sem interesse',d.abordagens.filter(r=>r.status==='Sem interesse').length,'finalizados','abordagens',{status:'Sem interesse'})}
+  </div>
+  ${n?`<div class="card selbar"><b>${n} selecionada(s)</b><div class="acts" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-a="bulk" data-s="enviei">Enviei o remarketing ✓</button><button class="btn ghost sm" data-a="bulk" data-s="Respondeu">Respondeu</button><button class="btn ghost sm" data-a="bulk" data-s="teste">Pediu prévia 🧪</button><button class="btn ghost sm" data-a="bulk" data-s="Sem interesse">Sem interesse</button><button class="btn ghost sm" data-a="bulk" data-s="Pedido finalizado">Pedido ✓</button><button class="btn ghost sm" data-a="bulk" data-s="Sem resposta">Encerrar (sem resposta)</button><button class="btn ghost sm" data-a="bulkDate">Mudar próximo contato…</button><button class="btn ghost sm" data-a="selNone">Limpar seleção</button></div></div>`:''}
+  <div class="card" style="margin-bottom:14px"><h3>🔁 Remarketing para enviar hoje <small>${totRem} empresa(s) · separadas por dia da abordagem</small></h3>
+   ${gs.length?gs.map(g=>`<div class="lote"><div class="loteh"><b>Abordadas em ${brDate(g.data)}</b> → <span class="badge cold">${esc(g.next)}</span> <small class="mut">${g.rows.length} empresa(s)${g.rows.some(r=>r.proximo<t)?' · ⚠ atrasado':''}</small></div>${loteBar(g.rows.map(r=>r.id))}${tbl(g.rows,true)}</div>`).join(''):'<p class="mut">Nenhum remarketing pendente para hoje. 🎉</p>'}
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>🆕 Abordagens novas de hoje (${brS(t)}) <small>não entram no remarketing de hoje — o 1º será em ${brS(addDays(t,d.gaps[0]??1))}</small></h3>
+   ${novos.length?tbl(novos,false):'<p class="mut">Nenhuma abordagem registrada hoje ainda. Importe o PDF quando terminar.</p>'}
+  </div>
+  <div class="card"><h3>📅 Lotes por dia <small>clique para ver as empresas</small></h3>
+   ${dias.length?`<div class="scroll"><table><thead><tr><th>Dia da abordagem</th><th>Abordadas</th><th>Aguardando / remarketing</th><th>Responderam</th><th>Prévia (teste)</th><th>Sem interesse</th><th>Sem resposta</th><th>Próximo envio</th></tr></thead><tbody>${dias.map(dt=>{const rs=d.abordagens.filter(r=>r.data===dt&&r.origem==='Abordagem ativa'),pend=rs.filter(r=>STAGES.includes(r.status)),nx=pend.map(r=>r.proximo).filter(Boolean).sort()[0];
+     return`<tr class="click" ${gt('abordagens',{data__a:dt,data__b:dt,origem:'Abordagem ativa'})}><td><b>${brDate(dt)}</b>${dt===t?' <span class="badge ok">hoje</span>':''}</td><td>${rs.length}</td><td>${pend.length}</td><td>${cnt(rs,r=>['Respondeu','Pedido finalizado'].includes(r.status))}</td><td>${cnt(rs,r=>r.status==='Em teste (prévia)')}</td><td>${cnt(rs,r=>r.status==='Sem interesse')}</td><td>${cnt(rs,r=>r.status==='Sem resposta')}</td><td>${nx?`<span class="${nx<=t?'due':''}">${brS(nx)}</span>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">Ainda não há abordagens.</p>'}
+  </div>`;
+}
+PAGES.remk=remkPage;
+HND.sel=t=>{t.checked?S.sel.add(t.dataset.id):S.sel.delete(t.dataset.id);render()};
+ACT.selAll=t=>{const ids=t.dataset.ids.split(',');const all=ids.every(i=>S.sel.has(i));ids.forEach(i=>all?S.sel.delete(i):S.sel.add(i));render()};
+ACT.selNone=()=>{S.sel.clear();render()};
+ACT.bulk=t=>{
+  const s=t.dataset.s,rows=d.abordagens.filter(r=>S.sel.has(r.id));if(!rows.length)return;
+  rows.forEach(r=>{if(s==='enviei'){if(STAGES.includes(r.status))abAdvance(r)}else if(s==='teste')abToTeste(r);else{r.status=s;r.ultimo=today();r.proximo=''}});
+  S.sel.clear();persist();render();toast(`${rows.length} empresa(s) atualizada(s) ✓`)};
+ACT.bulkDate=()=>modal(`<form class="mform" data-s="bulkDateF"><h3>Mudar próximo contato (${S.sel.size})</h3><label>Nova data<input type="date" name="data" value="${addDays(today(),1)}" required></label><div class="mact"><button type="button" class="btn ghost" data-a="closeModal">Cancelar</button><button class="btn">Aplicar</button></div></form>`);
+SUB.bulkDateF=f=>{const v=new FormData(f).get('data');d.abordagens.filter(r=>S.sel.has(r.id)&&STAGES.includes(r.status)).forEach(r=>r.proximo=v);S.sel.clear();persist();closeModal();render();toast('Datas atualizadas ✓')};
+
+/* envio em sequência: um por um, abrindo o WhatsApp Web na mesma aba */
+const SEQ={ids:[],i:0,done:0};
+ACT.seqStart=t=>{SEQ.ids=t.dataset.ids.split(',');SEQ.i=0;SEQ.done=0;seqShow()};
+function seqShow(){
+  while(SEQ.i<SEQ.ids.length){const r=d.abordagens.find(x=>x.id===SEQ.ids[SEQ.i]);if(r&&STAGES.includes(r.status))break;SEQ.i++}
+  if(SEQ.i>=SEQ.ids.length){closeModal();render();toast(`Lote concluído ✓ ${SEQ.done} enviada(s)`);return}
+  const r=d.abordagens.find(x=>x.id===SEQ.ids[SEQ.i]),next=STAGES[STAGES.indexOf(r.status)+1]||'Última mensagem',ok=!!waLink(r.contato);
+  modal(`<div class="mform"><h3>${SEQ.i+1} de ${SEQ.ids.length} · ${esc(r.nome)}</h3><div class="pb" style="margin-bottom:12px"><i style="width:${SEQ.i/SEQ.ids.length*100}%"></i></div>
+   <p class="mut">${esc(next)} · abordada em ${brDate(r.data)} · ${esc(r.contato||'sem número')}</p>
+   ${r.msg?`<p class="mut" style="margin:6px 0"><b>Mensagem original:</b> ${esc(r.msg)}</p>`:''}
+   <label>Mensagem (pode editar)<textarea id="remkTxt" class="mtxt">${esc(remkMsg(r,next))}</textarea></label>
+   ${ok?'':'<p class="note" style="color:var(--red)">Sem WhatsApp válido — pule ou corrija depois.</p>'}
+   <div class="qd"><button type="button" class="btn ghost sm" data-a="seqSet" data-s="Respondeu">Respondeu</button><button type="button" class="btn ghost sm" data-a="seqSet" data-s="teste">Pediu prévia 🧪</button><button type="button" class="btn ghost sm" data-a="seqSet" data-s="Sem interesse">Sem interesse</button></div>
+   <div class="mact"><button type="button" class="btn ghost" data-a="closeModal">Parar</button><button type="button" class="btn ghost" data-a="seqSkip">Pular</button>${ok?`<button type="button" class="btn ghost" data-a="abMsgWa" data-id="${r.id}">1. Abrir WhatsApp Web</button>`:''}<button type="button" class="btn" data-a="seqSent">${ok?'2. ':''}Enviei ✓ próximo</button></div></div>`);
+}
+const seqCur=()=>d.abordagens.find(x=>x.id===SEQ.ids[SEQ.i]);
+ACT.seqSkip=()=>{SEQ.i++;seqShow()};
+ACT.seqSent=()=>{const r=seqCur();if(r){abAdvance(r);SEQ.done++;persist()}SEQ.i++;seqShow()};
+ACT.seqSet=t=>{const r=seqCur(),s=t.dataset.s;if(r){if(s==='teste')abToTeste(r);else{r.status=s;r.ultimo=today();r.proximo=''}persist()}SEQ.i++;seqShow()};
 
 try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
 render();
