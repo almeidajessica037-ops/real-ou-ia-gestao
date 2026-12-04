@@ -162,6 +162,13 @@ details textarea{width:100%;margin:8px 0}
 .fl input[type=file]{width:100%}
 .note{font-size:12px;color:var(--mut);margin-top:8px}
 .mc.wide{width:min(1100px,100%)}
+.mixw .card{margin-bottom:14px}
+.mrow{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.ckl{list-style:none;padding:0;margin:0}.ckl li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}.ckl label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1}.ckl input{width:18px;height:18px;flex-shrink:0;accent-color:var(--lime);margin-top:1px}.ckl .done{text-decoration:line-through;color:var(--mut)}
+.d7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.d7 button{background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.d7 button.ok{background:rgba(181,250,10,.16);border-color:var(--lime)}.d7 button.mid{background:rgba(255,194,75,.12)}.d7 button.sel{outline:2px solid #fff}.d7 small{font-size:10px;color:var(--mut)}
+.lrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lrow input[type=text]{flex:1;min-width:0}
+.ra.ok{color:var(--lime)}
+
 .lote{border-top:1px solid var(--ln);padding-top:12px;margin-top:12px}.lote:first-of-type{border-top:0;margin-top:0}.loteh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .selbar{position:sticky;top:8px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;border-color:var(--lime)}
 tr.click{cursor:pointer}
@@ -1310,8 +1317,8 @@ function hbars(items){
 function dayCols(){
   const t=today(),days=[...Array(14)].map((_,i)=>addDays(t,i-13));
   const data=days.map(x=>({x,a:d.abordagens.filter(r=>r.data===x&&r.origem==='Abordagem ativa').length,e:d.abordagens.filter(r=>r.data===x&&r.origem!=='Abordagem ativa').length}));
-  const mx=Math.max(d.metaAbDia||10,...data.map(o=>o.a+o.e));
-  return`<div class="cols">${data.map(o=>`<div class="dc click" ${gt('abordagens',{data__a:o.x,data__b:o.x})} title="${brDate(o.x)}: ${o.a} abordagens, ${o.e} espontâneos"><div class="st"><i class="e" style="height:${o.e/mx*100}%"></i><i class="a" style="height:${o.a/mx*100}%"></i></div><small>${o.x.slice(8)}</small></div>`).join('')}</div><div class="leg"><span><i style="background:var(--lime)"></i>Abordagens ativas</span><span><i style="background:#fff"></i>Contatos espontâneos</span><span>Meta/dia: ${d.metaAbDia||10}</span></div>`;
+  const mx=Math.max(metaAb(),...data.map(o=>o.a+o.e));
+  return`<div class="cols">${data.map(o=>`<div class="dc click" ${gt('abordagens',{data__a:o.x,data__b:o.x})} title="${brDate(o.x)}: ${o.a} abordagens, ${o.e} espontâneos"><div class="st"><i class="e" style="height:${o.e/mx*100}%"></i><i class="a" style="height:${o.a/mx*100}%"></i></div><small>${o.x.slice(8)}</small></div>`).join('')}</div><div class="leg"><span><i style="background:var(--lime)"></i>Abordagens ativas</span><span><i style="background:#fff"></i>Contatos espontâneos</span><span>Meta/dia: ${metaAb()}</span></div>`;
 }
 function painel(){
   const k=calc(),t=today(),h=new Date().getHours();
@@ -1336,7 +1343,7 @@ function painel(){
    ${kpi('Agenda de hoje',`${ag.length-agp}/${ag.length}`,agp?`${agp} pendente(s)`:'tudo em dia','agenda',{day:t},agp?'warn':'good')}
    ${kpi('Tarefas atrasadas',late,'ver na agenda','agenda',{day:t},late?'bad':'')}
    ${kpi('Remarketing para hoje',q,'fila de contatos','abordagens',{proximo__b:t,status:STAGES},q?'warn':'')}
-   ${kpi('Abordagens hoje',`${hoje}/${d.metaAbDia||10}`,'meta diária','abordagens',{data__a:t,data__b:t,origem:'Abordagem ativa'},hoje>=(d.metaAbDia||10)?'good':'')}
+   ${kpi('Abordagens hoje',`${hoje}/${metaAb()}`,'meta diária','abordagens',{data__a:t,data__b:t,origem:'Abordagem ativa'},hoje>=metaAb()?'good':'')}
    ${kpi('Clientes quentes',hot,'em aberto','crm',{temperatura:'Quente'},'good')}
    ${kpi('Vídeos em produção',vp,`${pend} entrega(s) em pacotes`,'videos',{status:['Roteiro','Gerando','Edição','Revisão']})}
   </div>
@@ -1472,7 +1479,7 @@ function abTop(){
     ${kpi('Responderam',resp,at.length?(resp/at.length*100).toFixed(0)+'% das abordagens':'—','abordagens',{...rg,origem:'Abordagem ativa',status:RESP})}
     ${kpi('Pedidos finalizados',fin,'não entram no remarketing','abordagens',{...rg,status:'Pedido finalizado'},'good')}
     ${kpi('Em remarketing',rem,'1º, 2º e última','abordagens',{...rg,status:STAGES.slice(1)})}
-    ${kpi('Hoje',`${hoje}/${d.metaAbDia||10}`,'meta de abordagens','abordagens',{data__a:today(),data__b:today(),origem:'Abordagem ativa'},hoje>=(d.metaAbDia||10)?'good':'warn')}
+    ${kpi('Hoje',`${hoje}/${metaAb()}`,'meta de abordagens','abordagens',{data__a:today(),data__b:today(),origem:'Abordagem ativa'},hoje>=metaAb()?'good':'warn')}
    </div>
    <div class="sec" style="margin-top:16px">Funil do período · clique para filtrar</div>
    ${hbars(ABSTATUS.map(s=>({l:s,v:rm.filter(r=>r.status===s).length,p:'abordagens',f:{...rg,status:s}})))}
@@ -2015,7 +2022,7 @@ function remkPage(){
   return`
   <div class="card imp" style="margin-bottom:14px"><div><h3 style="margin:0">📄 Importar prospecção do dia (PDF)</h3><p class="mut" style="margin:4px 0 0">As empresas do PDF entram como lote de abordagem do dia, e o 1º remarketing já fica marcado para o dia seguinte.</p></div><button class="btn" data-a="impOpen">Importar PDF</button></div>
   <div class="kpis">
-   ${kpi('Abordagens novas hoje',`${novos.length}/${d.metaAbDia||10}`,'lote de '+brS(t),'abordagens',{data__a:t,data__b:t,origem:'Abordagem ativa'},novos.length>=(d.metaAbDia||10)?'good':'warn')}
+   ${kpi('Abordagens novas hoje',`${novos.length}/${metaAb()}`,'lote de '+brS(t),'abordagens',{data__a:t,data__b:t,origem:'Abordagem ativa'},novos.length>=metaAb()?'good':'warn')}
    ${kpi('Remarketing para hoje',totRem,`${gs.length} lote(s) de dias anteriores`,'','',totRem?'warn':'good')}
    ${kpi('Em fase de teste',d.abordagens.filter(r=>r.status==='Em teste (prévia)').length,'pediram a prévia','abordagens',{status:'Em teste (prévia)'})}
    ${kpi('Sem interesse',d.abordagens.filter(r=>r.status==='Sem interesse').length,'finalizados','abordagens',{status:'Sem interesse'})}
@@ -2062,6 +2069,141 @@ const seqCur=()=>d.abordagens.find(x=>x.id===SEQ.ids[SEQ.i]);
 ACT.seqSkip=()=>{SEQ.i++;seqShow()};
 ACT.seqSent=()=>{const r=seqCur();if(r){abAdvance(r);SEQ.done++;persist()}SEQ.i++;seqShow()};
 ACT.seqSet=t=>{const r=seqCur(),s=t.dataset.s;if(r){if(s==='teste')abToTeste(r);else{r.status=s;r.ultimo=today();r.proximo=''}persist()}SEQ.i++;seqShow()};
+
+/* ============ METAS POR CICLO (dashboard) ============ */
+const MES_NOME=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const cycName=c=>MES_NOME[+c.start.slice(5,7)-1]+' '+c.start.slice(0,4);
+const PROD_PADRAO=[
+  {nome:'1 vídeo com clonagem (30s)',preco:137,padrao:117},
+  {nome:'Pacote 4 vídeos com clonagem',preco:548,padrao:437},
+  {nome:'Pacote 8 vídeos com clonagem',preco:1096,padrao:857},
+  {nome:'Pacote 12 vídeos com clonagem',preco:1644,padrao:1197},
+  {nome:'Gestão de tráfego',preco:697,padrao:997},
+  {nome:'Site normal',preco:1000,padrao:1000},
+  {nome:'Site 3D',preco:1500,padrao:1500}];
+const CHECK_PADRAO=['20 abordagens para sites','20 abordagens para pacotes de vídeo (oferta: 4 vídeos por R$ 548 + teste grátis de 10s)','Retorno (1 vez) no dia seguinte para quem não respondeu','Enviar os vídeos-teste de 10s para quem pediu','Produção e entregas do dia (Bruna: vídeos do plano)','Controle da noite: anotar abordagens, respostas, testes e vendas'];
+function planoDez(){return{
+  nome:'Dezembro 2026',min:6000,ideal:10000,jaEntrou:348,saldo:517.82,livre:165.92,abDia:40,abSites:20,abPacotes:20,
+  receber:[{nome:'Bruna — restante do 1º mês',valor:349,obs:'a confirmar'},{nome:'Dra. Neide',valor:105,obs:'incerto'}],
+  produtos:JSON.parse(JSON.stringify(PROD_PADRAO)),
+  mixMin:[{p:'Site normal',q:1},{p:'Gestão de tráfego',q:2},{p:'Pacote 8 vídeos com clonagem',q:2},{p:'Pacote 4 vídeos com clonagem',q:2},{p:'1 vídeo com clonagem (30s)',q:3}],
+  mixIdeal:[{p:'Site normal',q:1},{p:'Site 3D',q:1},{p:'Gestão de tráfego',q:2},{p:'Pacote 12 vídeos com clonagem',q:3},{p:'Pacote 8 vídeos com clonagem',q:1}],
+  vendas:[],
+  custos:[{nome:'ChatGPT',valor:100,venc:'2026-12-09',obs:'aprox.'},{nome:'CapCut',valor:32.9,venc:'',obs:''},{nome:'Meta verificada',valor:59,venc:'',obs:'centavos a confirmar'},{nome:'Claude Pro',valor:110,venc:'2026-12-26',obs:'adiado para o fim do mês'},{nome:'HeyGen 600 créditos',valor:160,venc:'2026-12-23',obs:'adiantamento da Bruna em 23/12'}],
+  checklist:[...CHECK_PADRAO],checks:{},
+  notas:'Gestão de tráfego: R$ 697 em dezembro, R$ 997 depois (verba do anúncio à parte).\nValores de 23/12 da Bruna (R$ 600 + R$ 348) ainda precisam de confirmação — não contar como certos.\nAnúncio em teste: Reel "Te ensinaram errado", R$ 10/dia por 3 dias a partir de 04/12, avaliar em 07/12.\nHeyGen da Bruna: 428 créditos em 03/12.'}}
+function planoVazio(base){const b=base||{};return{nome:'',min:b.min||6000,ideal:b.ideal||10000,jaEntrou:0,saldo:0,livre:0,abDia:b.abDia||40,abSites:b.abSites||20,abPacotes:b.abPacotes||20,receber:[],
+  produtos:JSON.parse(JSON.stringify(b.produtos||PROD_PADRAO)),mixMin:JSON.parse(JSON.stringify(b.mixMin||[])),mixIdeal:JSON.parse(JSON.stringify(b.mixIdeal||[])),vendas:[],custos:JSON.parse(JSON.stringify((b.custos||[]).map(c=>({...c,venc:''})))),checklist:[...(b.checklist||CHECK_PADRAO)],checks:{},notas:''}}
+if(!d.planos||typeof d.planos!=='object')d.planos={};
+if(!d.planos['2026-12-11']&&!d.planoDezSeed){d.planos['2026-12-11']=planoDez();d.planoDezSeed=true}
+const cycOf=iso=>cycles().find(c=>iso>=c.start&&iso<=c.end);
+function metaAb(){const c=cycOf(today()),p=c&&d.planos[c.start];return p&&+p.abDia?+p.abDia:(d.metaAbDia||10)}
+S.mc=(()=>{const cs=cycles(),i=cs.findIndex(c=>c.end>=today());if(i>=0&&!d.planos[cs[i].start]&&cs[i+1]&&d.planos[cs[i+1].start])return cs[i+1].start;return i>=0?cs[i].start:cs[0].start})();
+S.mDay=today();
+const curPlan=()=>d.planos[S.mc];
+const priceOf=(p,nome)=>{const x=p.produtos.find(y=>y.nome===nome);return x?+x.preco||0:0};
+const mixTotal=(p,mix)=>mix.reduce((a,m)=>a+priceOf(p,m.p)*(+m.q||0),0);
+const nIn=(path,v,w,step='0.01')=>`<input type="number" step="${step}" data-ch="pl" data-k="${path}" value="${esc(v)}" style="width:${w||110}px">`;
+const tIn=(path,v,w,list)=>`<input type="text" data-ch="pl" data-k="${path}" value="${esc(v)}" ${list?`list="${list}"`:''} style="width:${w||'100%'}">`;
+const dIn=(path,v)=>`<input type="date" data-ch="pl" data-k="${path}" value="${esc(v)}">`;
+const pct=(a,b)=>b?Math.max(0,Math.min(100,Math.round(a/b*100))):0;
+const barra=(v,max,cor)=>`<div class="pb" style="height:10px"><i style="width:${pct(v,max)}%;${cor?`background:${cor}`:''}"></i></div>`;
+
+function metasPage(){
+  const cs=cycles(),c=cs.find(x=>x.start===S.mc)||cs[0],p=d.planos[c.start];
+  const sel=`<label class="cyc">Mês da meta <select data-ch="mcSel">${cs.slice(0,18).map(x=>`<option value="${x.start}" ${x.start===c.start?'selected':''}>${cycName(x)} · ${brS(x.start)} → ${brS(x.end)}${d.planos[x.start]?' ✓':''}</option>`).join('')}</select></label>`;
+  if(!p){
+    const prev=Object.keys(d.planos).filter(k=>k<c.start).sort().pop();
+    return`<div class="ph"><div>${sel}</div></div><div class="card" style="text-align:center;padding:40px"><h3 style="justify-content:center">Ainda não há meta para ${cycName(c)}</h3><p class="mut">Ciclo de ${brDate(c.start)} a ${brDate(c.end)}</p><div class="acts" style="justify-content:center;margin-top:14px">${prev?`<button class="btn" data-a="mcNew" data-from="${prev}">Criar copiando ${cycName(cs.find(x=>x.start===prev)||{start:prev})}</button>`:''}<button class="btn ${prev?'ghost':''}" data-a="mcNew">Criar meta em branco</button></div></div>${metasCfg()}`;
+  }
+  const t=today(),dias=Math.round((new Date(c.end+'T12:00:00')-new Date(c.start+'T12:00:00'))/864e5)+1;
+  const ini=t<c.start,fim=t>c.end,rest=ini?dias:fim?0:Math.round((new Date(c.end+'T12:00:00')-new Date(t+'T12:00:00'))/864e5)+1;
+  const vend=p.vendas.filter(v=>v.status!=='Cancelada'),receb=vend.filter(v=>v.status==='Recebido').reduce((a,v)=>a+(+v.valor||0),0);
+  const fechado=vend.filter(v=>v.status!=='Recebido').reduce((a,v)=>a+(+v.valor||0),0);
+  const entrou=(+p.jaEntrou||0)+receb,aRec=p.receber.reduce((a,r)=>a+(+r.valor||0),0);
+  const fMin=Math.max(0,p.min-entrou),fId=Math.max(0,p.ideal-entrou);
+  const custos=p.custos.reduce((a,x)=>a+(+x.valor||0),0);
+  const day=S.mDay,ck=p.checks[day]||{},nck=p.checklist.filter((_,i)=>ck[i]).length;
+  const abD=d.abordagens.filter(r=>r.data===day&&r.origem==='Abordagem ativa').length;
+  const last7=[...Array(7)].map((_,i)=>addDays(t,i-6)).map(x=>{const k=p.checks[x]||{},n=p.checklist.filter((_,i)=>k[i]).length;return{x,n,ok:p.checklist.length&&n===p.checklist.length}});
+  const mixTbl=(key,titulo,alvo)=>{const mix=p[key],tot=mixTotal(p,mix),nv=mix.reduce((a,m)=>a+(+m.q||0),0);
+    return`<div class="card"><h3>${titulo} <small>${nv} venda(s) · ${money(tot)} ${tot>=alvo?'<span class="badge ok">bate a meta</span>':`<span class="badge bad">faltam ${money(alvo-tot)}</span>`}</small></h3>
+    <div class="scroll"><table><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Subtotal</th><th>Vendido</th><th></th></tr></thead><tbody>${mix.map((m,i)=>{const sold=vend.filter(v=>v.produto===m.p).length;return`<tr><td>${tIn(`${key}.${i}.p`,m.p,'280px','dl-prod')}</td><td>${nIn(`${key}.${i}.q`,m.q,60,'1')}</td><td>${money(priceOf(p,m.p))}</td><td><b>${money(priceOf(p,m.p)*(+m.q||0))}</b></td><td style="min-width:140px">${barra(sold,+m.q||1,sold>=(+m.q||0)&&m.q?'var(--lime)':'')}<small>${sold}/${m.q||0}</small></td><td><button class="ra x" data-a="plDel" data-l="${key}" data-n="${i}">✕</button></td></tr>`}).join('')}</tbody></table></div>
+    <button class="btn ghost sm" style="margin-top:8px" data-a="plAdd" data-l="${key}">+ Produto no plano</button></div>`};
+  return`<div class="ph"><div>${sel}</div><div class="acts"><button class="btn ghost sm" data-a="mcPdf">↓ PDF da meta</button><button class="btn ghost sm danger" data-a="mcDelPlan">Excluir meta deste mês</button></div></div>
+  <div class="card" style="margin-bottom:14px"><h3>🎯 ${esc(p.nome||cycName(c))} <small>${brDate(c.start)} a ${brDate(c.end)} · ${dias} dias · ${ini?`começa em ${Math.round((new Date(c.start+'T12:00:00')-new Date(t+'T12:00:00'))/864e5)} dia(s)`:fim?'ciclo encerrado':`${rest} dia(s) restantes`}</small></h3>
+   <div class="grid2c" style="gap:18px">
+    <div><div class="mrow"><span>Mínimo ${money(p.min)}</span><b>${pct(entrou,p.min)}%</b></div>${barra(entrou,p.min)}
+     <div class="mrow" style="margin-top:14px"><span>Ideal ${money(p.ideal)}</span><b>${pct(entrou,p.ideal)}%</b></div>${barra(entrou,p.ideal,'var(--amb)')}
+     <p class="mut" style="margin-top:12px">Entrou até agora: <b style="color:var(--lime);font-size:20px">${money(entrou)}</b><br><small>${money(+p.jaEntrou||0)} lançado à mão + ${money(receb)} de vendas recebidas</small></p></div>
+    <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin:0">
+     ${kpi('Falta p/ mínimo',money(fMin),rest?`${money(fMin/rest)} por dia`:'—','','',fMin?'warn':'good')}
+     ${kpi('Falta p/ ideal',money(fId),rest?`${money(fId/rest)} por dia`:'—','','',fId?'warn':'good')}
+     ${kpi('Fechado a receber',money(fechado+aRec),'vendas fechadas + a receber')}
+     ${kpi('Média diária',`${money(p.min/dias)} · ${money(p.ideal/dias)}`,'mínimo · ideal')}</div>
+   </div></div>
+  <div class="grid2c" style="margin-bottom:14px">
+   <div class="card"><h3>✅ Checklist do dia <span><input type="date" data-ch="mDay" value="${day}"></span></h3>
+    ${barra(nck,p.checklist.length||1)}<p class="mut" style="margin:6px 0 10px">${nck}/${p.checklist.length} feito(s) · abordagens registradas em ${brS(day)}: <b style="color:${abD>=p.abDia?'var(--lime)':'#fff'}">${abD}/${p.abDia}</b> ${abD>=p.abDia?'✓':''} <small>(${p.abSites} sites + ${p.abPacotes} pacotes)</small></p>
+    <ul class="ckl">${p.checklist.map((x,i)=>`<li><label><input type="checkbox" data-ch="mChk" data-n="${i}" ${ck[i]?'checked':''}><span class="${ck[i]?'done':''}">${esc(x)}</span></label><button class="ra x" title="Remover item" data-a="plDelCk" data-n="${i}">✕</button></li>`).join('')}</ul>
+    <form data-s="plAddCk" class="qa" style="grid-template-columns:1fr auto;margin-top:8px"><input name="t" placeholder="Novo item do checklist" required><button class="btn">Adicionar</button></form>
+    <div class="sec" style="margin-top:12px">Últimos 7 dias</div><div class="d7">${last7.map(o=>`<button class="${o.ok?'ok':o.n?'mid':''} ${o.x===day?'sel':''}" data-a="mDayGo" data-day="${o.x}"><small>${brS(o.x)}</small><b>${o.n}/${p.checklist.length}</b></button>`).join('')}</div></div>
+   <div class="card"><h3>📌 Números do ciclo <small>edite e sai salvo</small></h3>
+    <div class="grid2 mform">
+     <label>Nome da meta${tIn('nome',p.nome)}</label><label>Já entrou no ciclo (R$, lançado à mão)${nIn('jaEntrou',p.jaEntrou,'100%')}</label>
+     <label>Meta mínima (R$)${nIn('min',p.min,'100%')}</label><label>Meta ideal (R$)${nIn('ideal',p.ideal,'100%')}</label>
+     <label>Saldo em conta (R$)${nIn('saldo',p.saldo,'100%')}</label><label>Valor livre para investir (R$)${nIn('livre',p.livre,'100%')}</label>
+     <label>Abordagens por dia${nIn('abDia',p.abDia,'100%','1')}</label><label>Divisão: sites / pacotes<div class="rg">${nIn('abSites',p.abSites,'100%','1')}${nIn('abPacotes',p.abPacotes,'100%','1')}</div></label>
+    </div>
+    <div class="sec" style="margin-top:14px">A receber</div>
+    ${p.receber.map((r,i)=>`<div class="lrow">${tIn(`receber.${i}.nome`,r.nome)}${nIn(`receber.${i}.valor`,r.valor,100)}${tIn(`receber.${i}.obs`,r.obs,'130px')}<button class="ra ok" title="Recebido: lança como venda recebida" data-a="plRecOk" data-n="${i}">✓</button><button class="ra x" data-a="plDel" data-l="receber" data-n="${i}">✕</button></div>`).join('')}
+    <button class="btn ghost sm" data-a="plAdd" data-l="receber">+ A receber</button></div>
+  </div>
+  <div class="mixw">${mixTbl('mixMin',`Como chegar ao mínimo (${money(p.min)})`,p.min)}${mixTbl('mixIdeal',`Como chegar ao ideal (${money(p.ideal)})`,p.ideal)}</div>
+  <div class="card" style="margin-bottom:14px"><h3>💰 Vendas do ciclo <small>${vend.length} venda(s) · recebido ${money(receb)} · a receber ${money(fechado)}</small></h3>
+   ${p.vendas.length?`<div class="scroll"><table><thead><tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>${p.vendas.map((v,i)=>`<tr><td>${dIn(`vendas.${i}.data`,v.data)}</td><td>${tIn(`vendas.${i}.cliente`,v.cliente,'170px','dl-cli')}</td><td>${tIn(`vendas.${i}.produto`,v.produto,'230px','dl-prod')}</td><td>${nIn(`vendas.${i}.valor`,v.valor,100)}</td><td><select data-ch="pl" data-k="vendas.${i}.status">${['Fechada (a receber)','Recebido','Cancelada'].map(s=>`<option ${v.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="ra x" data-a="plDel" data-l="vendas" data-n="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nenhuma venda ainda neste ciclo.</p>'}
+   <button class="btn sm" style="margin-top:8px" data-a="plAdd" data-l="vendas">+ Registrar venda</button>
+   <p class="note">Ao escolher o produto, o valor vem da tabela de preços (dá para mudar). Vendas "Recebido" somam no "Entrou até agora".</p></div>
+  <div class="grid2c" style="margin-bottom:14px">
+   <div class="card"><h3>🏷 Preços de referência</h3><div class="scroll"><table><thead><tr><th>Produto</th><th>Preço do ciclo</th><th>Padrão / depois</th><th></th></tr></thead><tbody>${p.produtos.map((x,i)=>`<tr><td>${tIn(`produtos.${i}.nome`,x.nome,'230px')}</td><td>${nIn(`produtos.${i}.preco`,x.preco,100)}</td><td>${nIn(`produtos.${i}.padrao`,x.padrao,100)}</td><td><button class="ra x" data-a="plDel" data-l="produtos" data-n="${i}">✕</button></td></tr>`).join('')}</tbody></table></div><button class="btn ghost sm" style="margin-top:8px" data-a="plAdd" data-l="produtos">+ Produto</button></div>
+   <div class="card"><h3>🧾 Custos e assinaturas do ciclo <small>total ${money(custos)}</small></h3>${p.custos.map((x,i)=>`<div class="lrow">${tIn(`custos.${i}.nome`,x.nome)}${nIn(`custos.${i}.valor`,x.valor,90)}${dIn(`custos.${i}.venc`,x.venc)}${tIn(`custos.${i}.obs`,x.obs,'150px')}<button class="ra x" data-a="plDel" data-l="custos" data-n="${i}">✕</button></div>`).join('')}<button class="btn ghost sm" data-a="plAdd" data-l="custos">+ Custo</button></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>📝 Observações da meta</h3><textarea data-ch="pl" data-k="notas" rows="5" style="width:100%">${esc(p.notas)}</textarea></div>
+  <datalist id="dl-prod">${p.produtos.map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist><datalist id="dl-cli">${d.crm.map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>
+  ${metasCfg()}`;
+}
+const metasCfgOld=metas;
+function metasCfg(){return`<details class="card" style="margin-top:14px"><summary><b>⚙ Configurações gerais (lucro livre, preço médio, cadência do remarketing, notas)</b></summary><div style="margin-top:14px">${metasCfgOld()}</div></details>`}
+PAGES.metas=metasPage;
+function setPath(o,path,v){const ks=path.split('.');let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]];x[ks[ks.length-1]]=v}
+HND.pl=t=>{const p=curPlan();if(!p)return;const k=t.dataset.k;let v=t.value;if(t.type==='number')v=v===''?0:Number(v);
+  setPath(p,k,v);
+  const m=k.match(/^vendas\.(\d+)\.produto$/);if(m){const vd=p.vendas[+m[1]],pr=priceOf(p,v);if(pr&&(!vd.valor||vd._auto)){vd.valor=pr;vd._auto=true}}
+  if(/^vendas\.\d+\.valor$/.test(k))delete p.vendas[+k.split('.')[1]]._auto;
+  persist();if(t.tagName!=='TEXTAREA')render()};
+HND.mcSel=t=>{S.mc=t.value;render()};
+HND.mDay=t=>{S.mDay=t.value||today();render()};
+HND.mChk=t=>{const p=curPlan(),c=p.checks[S.mDay]=p.checks[S.mDay]||{};if(t.checked)c[t.dataset.n]=1;else delete c[t.dataset.n];persist();render()};
+ACT.mDayGo=t=>{S.mDay=t.dataset.day;render()};
+const NOVO={receber:()=>({nome:'',valor:0,obs:''}),produtos:()=>({nome:'Novo produto',preco:0,padrao:0}),mixMin:()=>({p:'',q:1}),mixIdeal:()=>({p:'',q:1}),vendas:()=>({data:today(),cliente:'',produto:'',valor:0,status:'Fechada (a receber)'}),custos:()=>({nome:'',valor:0,venc:'',obs:''})};
+ACT.plAdd=t=>{const p=curPlan();p[t.dataset.l].push(NOVO[t.dataset.l]());persist();render()};
+ACT.plDel=t=>{const p=curPlan();p[t.dataset.l].splice(+t.dataset.n,1);persist();render()};
+ACT.plDelCk=t=>{const p=curPlan(),n=+t.dataset.n;p.checklist.splice(n,1);Object.values(p.checks).forEach(c=>{const o={};Object.keys(c).forEach(k=>{k=+k;if(k<n)o[k]=1;else if(k>n)o[k-1]=1});Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,o)});persist();render()};
+SUB.plAddCk=f=>{const p=curPlan(),v=String(new FormData(f).get('t')||'').trim();if(v){p.checklist.push(v);persist();render()}};
+ACT.plRecOk=t=>{const p=curPlan(),r=p.receber[+t.dataset.n];p.vendas.push({data:today(),cliente:r.nome,produto:'Recebimento',valor:+r.valor||0,status:'Recebido'});p.receber.splice(+t.dataset.n,1);persist();render();toast('Lançado como recebido ✓')};
+ACT.mcNew=t=>{const base=t.dataset.from?d.planos[t.dataset.from]:null,c=cycles().find(x=>x.start===S.mc);d.planos[S.mc]={...planoVazio(base),nome:cycName(c)};persist();render();toast('Meta criada ✓')};
+ACT.mcDelPlan=()=>{if(!confirm('Excluir a meta deste mês? Isso apaga vendas, checklist e números deste ciclo.'))return;delete d.planos[S.mc];persist();render()};
+ACT.mcPdf=()=>{const p=curPlan(),c=cycles().find(x=>x.start===S.mc);if(!p)return;
+  const vend=p.vendas.filter(v=>v.status!=='Cancelada'),receb=vend.filter(v=>v.status==='Recebido').reduce((a,v)=>a+(+v.valor||0),0),entrou=(+p.jaEntrou||0)+receb;
+  const mx=m=>({head:['Produto','Qtd','Preço','Subtotal','Vendido'],body:p[m].map(x=>[x.p,x.q,money(priceOf(p,x.p)),money(priceOf(p,x.p)*(+x.q||0)),vend.filter(v=>v.produto===x.p).length])});
+  pdf('Metas · '+(p.nome||cycName(c)),[
+   {title:`Ciclo ${brDate(c.start)} a ${brDate(c.end)}`,kpis:[['Meta mínima',money(p.min)],['Meta ideal',money(p.ideal)],['Entrou',money(entrou)],['Falta p/ mínimo',money(Math.max(0,p.min-entrou))],['Falta p/ ideal',money(Math.max(0,p.ideal-entrou))],['Saldo em conta',money(p.saldo)],['Livre p/ investir',money(p.livre)],['Abordagens/dia',`${p.abDia} (${p.abSites} sites + ${p.abPacotes} pacotes)`]]},
+   {title:`Mix para o mínimo (${money(mixTotal(p,p.mixMin))})`,...mx('mixMin')},{title:`Mix para o ideal (${money(mixTotal(p,p.mixIdeal))})`,...mx('mixIdeal')},
+   {title:'Vendas do ciclo',head:['Data','Cliente','Produto','Valor','Situação'],body:p.vendas.map(v=>[brDate(v.data),v.cliente,v.produto,money(v.valor),v.status])},
+   {title:'A receber',head:['Quem','Valor','Obs.'],body:p.receber.map(r=>[r.nome,money(r.valor),r.obs])},
+   {title:'Custos do ciclo',head:['Item','Valor','Vencimento','Obs.'],body:p.custos.map(x=>[x.nome,money(x.valor),brDate(x.venc),x.obs])},
+   {title:'Checklist diário',head:['Item'],body:p.checklist.map(x=>[x])}],p.notas||'')};
+
 
 try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
 render();
